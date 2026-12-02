@@ -1,0 +1,38 @@
+.datepicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+
+  label {
+    font-weight: 500;
+    color: var(--cor-marca-700);
+  }
+
+  input {
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    font: inherit;
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+
+    &:focus {
+      outline: 2px solid color-mix(in srgb, var(--cor-marca-500) 35%, transparent);
+      border-color: var(--cor-marca-500);
+    }
+
+    &:disabled {
+      background: var(--cor-marca-50);
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  &.com-erro input {
+    border-color: var(--cor-erro);
+  }
+
+  .mensagem-erro {
+    font-size: 12px;
+    color: var(--cor-erro);
+  }
+}

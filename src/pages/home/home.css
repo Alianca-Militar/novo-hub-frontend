@@ -1,0 +1,15 @@
+.pagina-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+
+  h1 {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+}

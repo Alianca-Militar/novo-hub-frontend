@@ -1,0 +1,124 @@
+/*
+ * Estilos globais do front web: reset e classes base comuns.
+ * As variáveis de cor/espaço vêm de @hub/shared (estilos/tokens.css), importado no main.tsx.
+ * Cada página tem o seu próprio .css, com tudo aninhado dentro da classe raiz da página
+ * (ex.: .pagina-home { ... }) para não vazar estilo de uma página para outra.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--fonte);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------- Componentes base ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.botao-primario {
+  background: var(--cor-marca-700);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--cor-marca-800);
+  }
+}
+
+.botao-secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-marca-700);
+  border-color: var(--cor-marca-200);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-marca-50);
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+
+  label {
+    font-weight: 500;
+    color: var(--cor-marca-700);
+  }
+
+  input {
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    font: inherit;
+    background: var(--cor-superficie);
+
+    &:focus {
+      outline: 2px solid color-mix(in srgb, var(--cor-marca-500) 35%, transparent);
+      border-color: var(--cor-marca-500);
+    }
+  }
+}
+
+.cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-cartao);
+}
+
+.alerta-erro {
+  padding: var(--espaco-3);
+  border-radius: var(--raio);
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+.carregando-tela {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--cor-texto-suave);
+}

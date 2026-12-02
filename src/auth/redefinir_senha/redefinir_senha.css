@@ -1,0 +1,11 @@
+/* O cartão e o fundo vêm de auth/auth.css (.tela-auth). */
+.pagina-redefinir-senha {
+  .alerta-erro a {
+    color: inherit;
+    font-weight: 500;
+  }
+
+  .botao {
+    text-decoration: none;
+  }
+}

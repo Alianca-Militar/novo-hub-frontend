@@ -1,0 +1,71 @@
+.menu-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: var(--espaco-4);
+  overflow-y: auto;
+  background: var(--cor-marca-800);
+  color: var(--cor-marca-100);
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    font-family: var(--fonte-titulo);
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--raio);
+    background: var(--cor-marca-700);
+    color: var(--cor-destaque);
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+  }
+
+  .secao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+  }
+
+  .titulo-secao {
+    padding: 0 var(--espaco-3) var(--espaco-1);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cor-marca-300);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-3);
+    border-radius: var(--raio);
+    text-decoration: none;
+    color: var(--cor-marca-200);
+
+    &:hover {
+      background: var(--cor-marca-700);
+      color: #fff;
+    }
+
+    &.active {
+      background: var(--cor-marca-600);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--cor-destaque);
+    }
+  }
+}

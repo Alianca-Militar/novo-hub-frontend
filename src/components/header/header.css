@@ -1,0 +1,16 @@
+.barra-superior {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-5);
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+
+  .usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    font-weight: 500;
+  }
+}

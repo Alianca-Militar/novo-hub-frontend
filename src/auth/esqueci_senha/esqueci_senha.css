@@ -1,0 +1,6 @@
+/* O cartão e o fundo vêm de auth/auth.css (.tela-auth). */
+.pagina-esqueci-senha {
+  .alerta-sucesso {
+    line-height: 1.6;
+  }
+}

@@ -1,0 +1,7 @@
+/* O cartão e o fundo vêm de auth/auth.css (.tela-auth). Aqui só o que é do login. */
+.pagina-login {
+  .link-esqueci {
+    margin-top: calc(-1 * var(--espaco-2));
+    align-self: flex-end;
+  }
+}
