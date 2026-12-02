@@ -1,4 +1,4 @@
-import { armazenamentoLocal, criarClienteApi } from "@hub/shared";
+import { armazenamentoLocal, criarClienteApi } from "@/shared";
 
 /** Evento disparado quando a sessão expira (o refresh falhou). A sessão escuta e manda para o login. */
 export const EVENTO_SESSAO_EXPIRADA = "hub:sessao-expirada";

@@ -1,9 +1,9 @@
-import { ErroApi } from "@hub/shared";
+import { ErroApi } from "@/shared";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 
 import "../auth.css";
-import { useSessao } from "../sessao";
+import { useSessao } from "../use_sessao";
 import "./login.css";
 
 function mensagemDeErro(erro: unknown): string {
@@ -49,7 +49,11 @@ export function Login() {
           <p>Entre com seu usuário ou e-mail</p>
         </div>
 
-        {erro && <div className="alerta-erro" role="alert">{erro}</div>}
+        {erro && (
+          <div className="alerta-erro" role="alert">
+            {erro}
+          </div>
+        )}
 
         <div className="campo">
           <label htmlFor="login">Usuário ou e-mail</label>

@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
 
-import { useSessao } from "@/auth/sessao";
+import { useSessao } from "@/auth/use_sessao";
 import { Header } from "@/components/header/header";
 import { Menu } from "@/components/menu/menu";
 

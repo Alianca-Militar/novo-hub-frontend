@@ -1,4 +1,4 @@
-import type { Usuario } from "@hub/shared";
+import type { Usuario } from "@/shared";
 import {
   BookOpen,
   Factory,

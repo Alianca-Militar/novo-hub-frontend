@@ -7,11 +7,7 @@ import "./configuracoes.css";
 export function AdminConfiguracoes() {
   return (
     <div className="pagina-admin-configuracoes">
-      <EmConstrucao
-        titulo="Configurações"
-        descricao="Parâmetros gerais do sistema."
-        icone={Settings}
-      />
+      <EmConstrucao titulo="Configurações" descricao="Parâmetros gerais do sistema." icone={Settings} />
     </div>
   );
 }

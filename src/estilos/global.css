@@ -1,6 +1,6 @@
 /*
  * Estilos globais do front web: reset e classes base comuns.
- * As variáveis de cor/espaço vêm de @hub/shared (estilos/tokens.css), importado no main.tsx.
+ * As variáveis de cor/espaço vêm de src/shared/estilos/tokens.css, importado no main.tsx.
  * Cada página tem o seu próprio .css, com tudo aninhado dentro da classe raiz da página
  * (ex.: .pagina-home { ... }) para não vazar estilo de uma página para outra.
  */
@@ -51,7 +51,9 @@ a {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 
   &:disabled {
     opacity: 0.6;

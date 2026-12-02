@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 
-import { useSessao } from "./sessao";
+import { useSessao } from "./use_sessao";
 
 /** Páginas de administração: só para administradores (is_staff). Fica dentro da RotaProtegida. */
 export function RotaAdmin() {

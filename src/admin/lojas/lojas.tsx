@@ -7,11 +7,7 @@ import "./lojas.css";
 export function AdminLojas() {
   return (
     <div className="pagina-admin-lojas">
-      <EmConstrucao
-        titulo="Lojas"
-        descricao="Cadastro das lojas do grupo."
-        icone={Store}
-      />
+      <EmConstrucao titulo="Lojas" descricao="Cadastro das lojas do grupo." icone={Store} />
     </div>
   );
 }

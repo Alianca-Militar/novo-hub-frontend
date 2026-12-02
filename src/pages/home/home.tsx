@@ -1,4 +1,4 @@
-import { useSessao } from "@/auth/sessao";
+import { useSessao } from "@/auth/use_sessao";
 
 import "./home.css";
 

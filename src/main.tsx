@@ -1,4 +1,4 @@
-import { ErroApi } from "@hub/shared";
+import { ErroApi } from "@/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,7 +7,7 @@ import { RouterProvider } from "react-router";
 import { ProvedorSessao } from "@/auth/sessao";
 import { rotas } from "@/rotas";
 
-import "@hub/shared/estilos/tokens.css";
+import "@/shared/estilos/tokens.css";
 import "@/estilos/global.css";
 
 const queryClient = new QueryClient({

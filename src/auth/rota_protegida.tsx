@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 
-import { useSessao } from "./sessao";
+import { useSessao } from "./use_sessao";
 
 /** Só deixa passar quem está logado; os demais vão para o login e voltam depois. */
 export function RotaProtegida() {

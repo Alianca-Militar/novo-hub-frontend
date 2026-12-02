@@ -1,4 +1,4 @@
-import { ErroApi } from "@hub/shared";
+import { ErroApi } from "@/shared";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 

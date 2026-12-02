@@ -1,4 +1,4 @@
-import { ErroApi } from "@hub/shared";
+import { ErroApi } from "@/shared";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
@@ -40,8 +40,8 @@ export function EsqueciSenha() {
             <h1>Verifique seu e-mail</h1>
           </div>
           <div className="alerta-sucesso">
-            Se <strong>{email}</strong> estiver cadastrado, você vai receber um link para criar uma senha nova.
-            O link vale por pouco tempo.
+            Se <strong>{email}</strong> estiver cadastrado, você vai receber um link para criar uma senha
+            nova. O link vale por pouco tempo.
           </div>
           <Link className="link" to="/login">
             Voltar para o login
@@ -55,7 +55,11 @@ export function EsqueciSenha() {
             <p>Informe seu e-mail e enviaremos um link para criar uma senha nova.</p>
           </div>
 
-          {erro && <div className="alerta-erro" role="alert">{erro}</div>}
+          {erro && (
+            <div className="alerta-erro" role="alert">
+              {erro}
+            </div>
+          )}
 
           <div className="campo">
             <label htmlFor="email">E-mail</label>

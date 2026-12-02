@@ -7,10 +7,7 @@ import "./marketing.css";
 export function Marketing() {
   return (
     <div className="pagina-marketing">
-      <EmConstrucao
-        titulo="Marketing"
-        icone={Megaphone}
-      />
+      <EmConstrucao titulo="Marketing" icone={Megaphone} />
     </div>
   );
 }

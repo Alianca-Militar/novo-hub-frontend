@@ -1,4 +1,4 @@
-import type { Usuario } from "@hub/shared";
+import type { Usuario } from "@/shared";
 import { NavLink } from "react-router";
 
 import { secoesVisiveis } from "./itens";

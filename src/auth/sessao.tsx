@@ -1,19 +1,12 @@
-import type { Usuario } from "@hub/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, EVENTO_SESSAO_EXPIRADA } from "@/api";
+import type { Usuario } from "@/shared";
 
-interface Sessao {
-  usuario: Usuario | null;
-  /** true enquanto confere, ao abrir o sistema, se o token salvo ainda vale. */
-  carregando: boolean;
-  entrar(login: string, senha: string): Promise<void>;
-  sair(): Promise<void>;
-}
+import { ContextoSessao } from "./use_sessao";
 
-const ContextoSessao = createContext<Sessao | null>(null);
-
+/** Guarda quem está logado. Os componentes leem a sessão com useSessao() (use_sessao.ts). */
 export function ProvedorSessao({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -51,10 +44,4 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   const valor = useMemo(() => ({ usuario, carregando, entrar, sair }), [usuario, carregando, entrar, sair]);
   return <ContextoSessao.Provider value={valor}>{children}</ContextoSessao.Provider>;
-}
-
-export function useSessao(): Sessao {
-  const sessao = useContext(ContextoSessao);
-  if (!sessao) throw new Error("useSessao precisa estar dentro do <ProvedorSessao>");
-  return sessao;
 }

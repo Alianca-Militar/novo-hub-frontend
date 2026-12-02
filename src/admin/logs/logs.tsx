@@ -7,11 +7,7 @@ import "./logs.css";
 export function AdminLogs() {
   return (
     <div className="pagina-admin-logs">
-      <EmConstrucao
-        titulo="Logs"
-        descricao="Auditoria: quem fez o quê e quando."
-        icone={ScrollText}
-      />
+      <EmConstrucao titulo="Logs" descricao="Auditoria: quem fez o quê e quando." icone={ScrollText} />
     </div>
   );
 }

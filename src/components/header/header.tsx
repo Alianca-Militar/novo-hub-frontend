@@ -1,6 +1,6 @@
 import { LogOut, UserRound } from "lucide-react";
 
-import { useSessao } from "@/auth/sessao";
+import { useSessao } from "@/auth/use_sessao";
 
 import "./header.css";
 

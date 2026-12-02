@@ -1,0 +1,42 @@
+/* Variáveis da marca Grupo Aliança, comuns ao front web e à PWA dos coletores. */
+
+:root {
+  /* Paleta Grupo Aliança: azul-marinho + dourado (mesma do HUB antigo) */
+  --cor-marca-50: #f4f6fa;
+  --cor-marca-100: #e7ebf3;
+  --cor-marca-200: #cdd6e6;
+  --cor-marca-300: #9aabc9;
+  --cor-marca-400: #64799f;
+  --cor-marca-500: #3d5379;
+  --cor-marca-600: #273c60;
+  --cor-marca-700: #182a4a;
+  --cor-marca-800: #0e1c36;
+  --cor-marca-900: #081226;
+  --cor-destaque: #c4a173;
+  --cor-destaque-escuro: #a8865c;
+
+  --cor-fundo: var(--cor-marca-50);
+  --cor-superficie: #ffffff;
+  --cor-texto: var(--cor-marca-800);
+  --cor-texto-suave: var(--cor-marca-400);
+  --cor-borda: var(--cor-marca-100);
+  --cor-erro: #b42318;
+  --cor-erro-fundo: #fef3f2;
+  --cor-sucesso: #067647;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+
+  --raio: 8px;
+  --raio-grande: 12px;
+  --sombra-cartao: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+
+  --fonte: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fonte-titulo: Georgia, "Times New Roman", serif;
+
+  color-scheme: light;
+}
