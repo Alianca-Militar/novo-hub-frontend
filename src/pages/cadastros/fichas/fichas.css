@@ -1,0 +1,116 @@
+.pagina-fichas {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    select {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  .codigo {
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* Janela da nova ficha (o <dialog> fica fora da página). */
+.janela-formulario {
+  .ajuda-janela {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .ajuda {
+    font-size: 12px;
+    color: var(--cor-texto-suave);
+  }
+
+  .lista-referencias {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+
+    .vazio {
+      margin: 0;
+      padding: var(--espaco-4);
+      text-align: center;
+      color: var(--cor-texto-suave);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: var(--espaco-3);
+      padding: var(--espaco-2) var(--espaco-3);
+      border-bottom: 1px solid var(--cor-borda);
+      cursor: pointer;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover,
+      &.escolhida {
+        background: var(--cor-marca-50);
+      }
+
+      strong {
+        min-width: 56px;
+      }
+    }
+  }
+}

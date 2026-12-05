@@ -7,8 +7,12 @@ import { api } from "@/api";
 import "../auth.css";
 import "./redefinir_senha.css";
 
-/** Tela aberta pelo link do e-mail: /redefinir-senha/:uid/:token */
-export function RedefinirSenha() {
+/**
+ * Tela aberta pelo link do e-mail.
+ * - /redefinir-senha/:uid/:token → "esqueci a senha"
+ * - /criar-senha/:uid/:token     → convite de usuário novo (convite), cria a primeira senha
+ */
+export function RedefinirSenha({ convite = false }: { convite?: boolean }) {
   const { uid = "", token = "" } = useParams();
 
   const [senha, setSenha] = useState("");
@@ -29,7 +33,7 @@ export function RedefinirSenha() {
 
     setEnviando(true);
     try {
-      await api.redefinirSenha(uid, token, senha);
+      await (convite ? api.criarSenha : api.redefinirSenha)(uid, token, senha);
       setConcluido(true);
     } catch (e) {
       const dados = e instanceof ErroApi ? (e.dados as { nova_senha?: string[] } | null) : null;
@@ -46,10 +50,12 @@ export function RedefinirSenha() {
         <div className="cartao cartao-auth">
           <div className="cabecalho">
             <span className="logo">GA</span>
-            <h1>Senha alterada</h1>
+            <h1>{convite ? "Senha criada" : "Senha alterada"}</h1>
           </div>
           <div className="alerta-sucesso">
-            Sua senha foi redefinida. Por segurança, as sessões abertas em outros aparelhos foram encerradas.
+            {convite
+              ? "Tudo pronto! Agora é só entrar com o seu login (ou e-mail) e a senha que você acabou de criar."
+              : "Sua senha foi redefinida. Por segurança, as sessões abertas em outros aparelhos foram encerradas."}
           </div>
           <Link className="botao botao-primario" to="/login">
             Ir para o login
@@ -64,8 +70,11 @@ export function RedefinirSenha() {
       <form className="cartao" onSubmit={enviar}>
         <div className="cabecalho">
           <span className="logo">GA</span>
-          <h1>Criar senha nova</h1>
-          <p>Use pelo menos 8 caracteres, misturando letras e números.</p>
+          <h1>{convite ? "Bem-vindo ao HUB Aliança" : "Criar senha nova"}</h1>
+          <p>
+            {convite ? "Crie a sua senha para o primeiro acesso. " : ""}Use pelo menos 8 caracteres,
+            misturando letras e números.
+          </p>
         </div>
 
         {erro && (
@@ -81,7 +90,7 @@ export function RedefinirSenha() {
         )}
 
         <div className="campo">
-          <label htmlFor="senha">Nova senha</label>
+          <label htmlFor="senha">{convite ? "Senha" : "Nova senha"}</label>
           <input
             id="senha"
             type="password"
@@ -101,7 +110,7 @@ export function RedefinirSenha() {
         </div>
 
         <div className="campo">
-          <label htmlFor="confirmacao">Confirme a nova senha</label>
+          <label htmlFor="confirmacao">{convite ? "Confirme a senha" : "Confirme a nova senha"}</label>
           <input
             id="confirmacao"
             type="password"
@@ -113,7 +122,7 @@ export function RedefinirSenha() {
         </div>
 
         <button className="botao botao-primario" type="submit" disabled={enviando}>
-          {enviando ? "Salvando…" : "Salvar nova senha"}
+          {enviando ? "Salvando…" : convite ? "Criar senha" : "Salvar nova senha"}
         </button>
       </form>
     </div>

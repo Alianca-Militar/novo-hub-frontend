@@ -2,15 +2,98 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--espaco-4);
-  padding: var(--espaco-3) var(--espaco-5);
+  min-height: 57px;
+  padding: var(--espaco-2) var(--espaco-5);
   background: var(--cor-superficie);
   border-bottom: 1px solid var(--cor-borda);
 
-  .usuario {
-    display: inline-flex;
+  .menu-usuario {
+    position: relative;
+  }
+
+  .gatilho {
+    display: flex;
     align-items: center;
     gap: var(--espaco-2);
-    font-weight: 500;
+    padding: var(--espaco-1) var(--espaco-2);
+    border: none;
+    border-radius: var(--raio);
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: var(--cor-marca-50);
+    }
+
+    .seta {
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .identificacao {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+
+    strong {
+      font-weight: 500;
+    }
+
+    small {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .lista {
+    position: absolute;
+    top: calc(100% + var(--espaco-1));
+    right: 0;
+    z-index: 20;
+    min-width: 260px;
+    padding: var(--espaco-2);
+    box-shadow: 0 8px 24px rgb(8 18 38 / 14%);
+  }
+
+  .quem {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-3);
+    margin-bottom: var(--espaco-1);
+    border-bottom: 1px solid var(--cor-borda);
+
+    strong,
+    small {
+      display: block;
+    }
+
+    small {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2);
+    border: none;
+    border-radius: var(--raio);
+    background: none;
+    font: inherit;
+    color: var(--cor-texto);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cor-marca-50);
+    }
   }
 }

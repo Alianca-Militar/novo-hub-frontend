@@ -63,13 +63,6 @@
     }
   }
 
-  .alerta-sucesso {
-    padding: var(--espaco-3);
-    border-radius: var(--raio);
-    background: #ecfdf3;
-    color: var(--cor-sucesso);
-  }
-
   .lista-erros {
     margin: 0;
     padding-left: var(--espaco-4);

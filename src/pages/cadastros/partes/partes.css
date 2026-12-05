@@ -1,0 +1,46 @@
+.pagina-partes {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .nome {
+    font-weight: 500;
+  }
+
+  .descricao {
+    display: block;
+    font-size: 12px;
+    color: var(--cor-texto-suave);
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr.inativo td:not(.acoes) {
+    color: var(--cor-texto-suave);
+  }
+}

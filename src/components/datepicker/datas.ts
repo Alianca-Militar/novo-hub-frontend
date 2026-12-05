@@ -13,3 +13,9 @@ export function hoje(): string {
   agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
   return agora.toISOString().slice(0, 10);
 }
+
+/** Data e hora da API (ISO com fuso) → "02/12/2026 14:35" no horário local. */
+export function formatarDataHora(iso: string | null | undefined): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}

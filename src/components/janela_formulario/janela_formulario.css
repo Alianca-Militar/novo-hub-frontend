@@ -1,0 +1,32 @@
+.janela-formulario {
+  width: min(520px, calc(100vw - 32px));
+  padding: var(--espaco-5);
+  border: none;
+  color: var(--cor-texto);
+
+  &::backdrop {
+    background: rgb(8 18 38 / 45%);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  .campos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+  }
+
+  .botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--espaco-2);
+  }
+}

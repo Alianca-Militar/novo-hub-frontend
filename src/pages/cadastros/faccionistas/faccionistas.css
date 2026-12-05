@@ -1,0 +1,82 @@
+.pagina-faccionistas {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    select {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  tbody tr {
+    cursor: pointer;
+
+    &.inativo td {
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .nome {
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .telefone {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Janela de cadastro (o <dialog> fica fora da página). */
+.janela-formulario {
+  .campos-lado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--espaco-3);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}

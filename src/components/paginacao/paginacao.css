@@ -1,0 +1,13 @@
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+
+  span {
+    margin-right: auto;
+    color: var(--cor-texto-suave);
+  }
+}

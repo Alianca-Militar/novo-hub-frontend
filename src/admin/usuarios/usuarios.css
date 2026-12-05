@@ -1,3 +1,106 @@
 .pagina-admin-usuarios {
-  /* estilos da página Usuários */
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+  }
+
+  .busca {
+    display: flex;
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+    align-items: center;
+    gap: var(--espaco-2);
+    padding: 0 var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    color: var(--cor-texto-suave);
+
+    &:focus-within {
+      outline: 2px solid color-mix(in srgb, var(--cor-marca-500) 35%, transparent);
+      border-color: var(--cor-marca-500);
+    }
+
+    input {
+      flex: 1;
+      padding: var(--espaco-2) 0;
+      border: none;
+      outline: none;
+      font: inherit;
+      background: none;
+      color: var(--cor-texto);
+    }
+  }
+
+  .seletor-status {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--raio);
+    background: var(--cor-marca-100);
+
+    button {
+      padding: var(--espaco-1) var(--espaco-3);
+      border: none;
+      border-radius: 6px;
+      background: none;
+      font: inherit;
+      color: var(--cor-marca-500);
+      cursor: pointer;
+
+      &.ativo {
+        background: var(--cor-superficie);
+        color: var(--cor-marca-700);
+        font-weight: 500;
+        box-shadow: var(--sombra-cartao);
+      }
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .pessoa {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+  }
+
+  .nome {
+    font-weight: 500;
+  }
+
+  .cargo {
+    display: block;
+    font-size: 12px;
+    color: var(--cor-texto-suave);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+  }
+
+  .voce {
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+
+  .data {
+    white-space: nowrap;
+    color: var(--cor-texto-suave);
+  }
+
+  tr.inativo td:not(.acoes) {
+    color: var(--cor-texto-suave);
+  }
 }

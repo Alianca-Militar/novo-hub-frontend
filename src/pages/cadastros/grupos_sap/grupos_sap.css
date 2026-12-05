@@ -1,0 +1,113 @@
+.pagina-grupos-sap {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+
+    .girando {
+      animation: girar 1s linear infinite;
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    .contagem {
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tabela td,
+  .tabela th {
+    padding: var(--espaco-2) var(--espaco-4);
+  }
+
+  .em-lote {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    color: var(--cor-texto-suave);
+  }
+
+  select {
+    padding: var(--espaco-1) var(--espaco-2);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    font: inherit;
+    color: var(--cor-texto);
+  }
+
+  tbody tr {
+    &.tipo-nao td {
+      color: var(--cor-texto-suave);
+    }
+
+    &.tipo-produto td:first-child {
+      box-shadow: inset 3px 0 var(--cor-marca-500);
+    }
+
+    &.tipo-materia_prima td:first-child {
+      box-shadow: inset 3px 0 var(--cor-destaque);
+    }
+
+    &.mudado td {
+      background: var(--cor-marca-50);
+    }
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .codigo {
+    color: var(--cor-texto-suave);
+  }
+
+  .barra-salvar {
+    position: sticky;
+    bottom: var(--espaco-3);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--espaco-3);
+    margin-top: var(--espaco-4);
+    padding: var(--espaco-3) var(--espaco-4);
+    box-shadow: 0 8px 24px rgb(8 18 38 / 12%);
+
+    .estado {
+      color: var(--cor-texto-suave);
+    }
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

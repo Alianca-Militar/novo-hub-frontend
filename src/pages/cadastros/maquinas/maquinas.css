@@ -1,0 +1,163 @@
+.pagina-maquinas {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  /* Hora-homem e margem (custos da ficha técnica). */
+  .parametros-fabrica {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--espaco-3) var(--espaco-4);
+    margin-bottom: var(--espaco-4);
+    padding: var(--espaco-4) var(--espaco-5);
+
+    .texto {
+      flex: 1 1 280px;
+
+      h2 {
+        font-size: 15px;
+      }
+
+      p {
+        margin: var(--espaco-1) 0 0;
+        font-size: 13px;
+        color: var(--cor-texto-suave);
+      }
+    }
+
+    .campo {
+      width: 180px;
+    }
+
+    > .erro-campo {
+      flex-basis: 100%;
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .miniatura {
+    width: 1%;
+    padding-right: 0;
+
+    img,
+    .sem-foto {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--raio);
+      object-fit: cover;
+      background: var(--cor-marca-50);
+      color: var(--cor-marca-300);
+    }
+
+    .sem-foto {
+      border: 1px dashed var(--cor-marca-200);
+    }
+  }
+
+  .nome {
+    font-weight: 500;
+  }
+
+  .observacoes {
+    display: block;
+    max-width: 420px;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--cor-texto-suave);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .falta {
+    color: var(--cor-texto-suave);
+    font-style: italic;
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr.inativo td:not(.acoes) {
+    color: var(--cor-texto-suave);
+  }
+}
+
+/* Janela de cadastro (o <dialog> fica fora da página). */
+.janela-formulario {
+  .foto-maquina {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-4);
+
+    .moldura {
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: 112px;
+      height: 112px;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-grande);
+      background: var(--cor-marca-50);
+      color: var(--cor-marca-300);
+
+      &.vazia {
+        border-style: dashed;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .acoes-foto {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--espaco-2);
+
+      .perigo {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaco-1);
+        color: var(--cor-erro);
+      }
+
+      .ajuda {
+        font-size: 12px;
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}

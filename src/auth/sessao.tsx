@@ -22,6 +22,21 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       .finally(() => setCarregando(false));
   }, []);
 
+  const logado = usuario !== null;
+  // Ao voltar para a aba, relê o usuário: permissões alteradas pelo admin valem sem novo login.
+  useEffect(() => {
+    if (!logado) return;
+    const reler = () => {
+      if (document.visibilityState === "visible")
+        api
+          .me()
+          .then(setUsuario)
+          .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", reler);
+    return () => document.removeEventListener("visibilitychange", reler);
+  }, [logado]);
+
   // Refresh falhou em qualquer chamada: a sessão acabou.
   useEffect(() => {
     const encerrar = () => {
@@ -42,6 +57,13 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
-  const valor = useMemo(() => ({ usuario, carregando, entrar, sair }), [usuario, carregando, entrar, sair]);
+  const atualizarUsuario = useCallback((dados: Partial<Usuario>) => {
+    setUsuario((atual) => (atual ? { ...atual, ...dados } : atual));
+  }, []);
+
+  const valor = useMemo(
+    () => ({ usuario, carregando, entrar, sair, atualizarUsuario }),
+    [usuario, carregando, entrar, sair, atualizarUsuario],
+  );
   return <ContextoSessao.Provider value={valor}>{children}</ContextoSessao.Provider>;
 }

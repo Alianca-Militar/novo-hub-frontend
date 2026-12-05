@@ -8,6 +8,8 @@ export interface Sessao {
   carregando: boolean;
   entrar(login: string, senha: string): Promise<void>;
   sair(): Promise<void>;
+  /** Atualiza os dados do usuário logado na tela (ex.: depois de editar nome ou foto em Minha conta). */
+  atualizarUsuario(dados: Partial<Usuario>): void;
 }
 
 /** Preenchido pelo <ProvedorSessao> (sessao.tsx). */

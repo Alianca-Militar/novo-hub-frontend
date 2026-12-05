@@ -1,0 +1,29 @@
+.busca {
+  display: flex;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-marca-200);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+
+  &:focus-within {
+    outline: 2px solid color-mix(in srgb, var(--cor-marca-500) 35%, transparent);
+    border-color: var(--cor-marca-500);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--espaco-2) 0;
+    border: none;
+    outline: none;
+    font: inherit;
+    background: none;
+    color: var(--cor-texto);
+  }
+}

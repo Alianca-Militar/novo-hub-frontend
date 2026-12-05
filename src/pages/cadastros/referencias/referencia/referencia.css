@@ -1,0 +1,324 @@
+.pagina-referencia {
+  .topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    .voltar {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-1);
+    }
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+  }
+
+  .bloco {
+    padding: var(--espaco-5);
+
+    h2 {
+      margin: 0 0 var(--espaco-4);
+      font-size: 18px;
+
+      span {
+        font-weight: 400;
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  .titulo-bloco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    margin-bottom: var(--espaco-2);
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  .acoes-bloco {
+    display: flex;
+    gap: var(--espaco-2);
+  }
+
+  .ajuda-bloco {
+    margin: 0 0 var(--espaco-3);
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+  }
+
+  .cabecalho-referencia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--espaco-5);
+
+    .grade-campos {
+      flex: 1;
+      min-width: 260px;
+    }
+  }
+
+  .foto-referencia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaco-2);
+    width: 200px;
+
+    .moldura {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 200px;
+      height: 200px;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-grande);
+      background: var(--cor-marca-50);
+
+      &.vazia {
+        border-style: dashed;
+        color: var(--cor-texto-suave);
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .enviando {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgb(255 255 255 / 75%);
+        font-weight: 500;
+        color: var(--cor-marca-700);
+      }
+    }
+
+    .acoes-foto {
+      display: flex;
+      align-items: center;
+      gap: var(--espaco-2);
+    }
+
+    .perigo {
+      color: var(--cor-erro);
+    }
+
+    .erro-campo {
+      text-align: center;
+    }
+  }
+
+  .grade-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--espaco-4);
+
+    .largo {
+      grid-column: 1 / -1;
+    }
+
+    .rotulo {
+      font-weight: 500;
+      color: var(--cor-marca-700);
+    }
+
+    .situacao {
+      justify-content: flex-start;
+    }
+
+    .codigo-fixo {
+      padding: var(--espaco-2) 0;
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--cor-marca-700);
+    }
+
+    .opcional {
+      font-weight: 400;
+      color: var(--cor-texto-suave);
+    }
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+  }
+
+  .tabela td,
+  .tabela th {
+    padding: var(--espaco-2) var(--espaco-3);
+  }
+
+  .marcar {
+    width: 1%;
+
+    input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cor-marca-700);
+    }
+  }
+
+  tr.inativo td {
+    color: var(--cor-texto-suave);
+  }
+
+  code {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .ean {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--cor-texto-suave);
+  }
+
+  .etiqueta {
+    margin-left: var(--espaco-2);
+  }
+
+  .celula-grade {
+    width: 160px;
+
+    &.tamanho {
+      width: 100px;
+    }
+
+    &.custo {
+      width: 110px;
+
+      input {
+        text-align: right;
+      }
+    }
+
+    input {
+      width: 100%;
+      padding: var(--espaco-1) var(--espaco-2);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      font: inherit;
+      text-transform: uppercase;
+      background: var(--cor-superficie);
+
+      &:focus {
+        outline: 2px solid color-mix(in srgb, var(--cor-marca-500) 35%, transparent);
+        border-color: var(--cor-marca-500);
+      }
+
+      &::placeholder {
+        text-transform: none;
+      }
+
+      &:disabled {
+        border-color: transparent;
+        background: none;
+      }
+    }
+  }
+
+  .valor {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coluna-custo {
+    white-space: nowrap;
+
+    .repetir {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      margin-left: var(--espaco-1);
+      padding: 0;
+      border: 1px solid var(--cor-marca-200);
+      border-radius: 4px;
+      background: var(--cor-superficie);
+      color: var(--cor-marca-700);
+      vertical-align: middle;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .previa-grade {
+    th,
+    td {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th[scope="row"] {
+      text-align: left;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      color: var(--cor-marca-700);
+    }
+
+    td {
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
+
+    td.vazia {
+      color: var(--cor-marca-200);
+    }
+
+    /* SKU inativo no SAP: continua na grade, mas apagado. */
+    .sku-inativo {
+      color: var(--cor-marca-300);
+      text-decoration: line-through;
+    }
+
+    td.repetido {
+      background: var(--cor-erro-fundo);
+      color: var(--cor-erro);
+      font-weight: 600;
+    }
+  }
+
+  .barra-salvar {
+    position: sticky;
+    bottom: var(--espaco-3);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+    box-shadow: 0 8px 24px rgb(8 18 38 / 12%);
+
+    .estado {
+      color: var(--cor-texto-suave);
+    }
+  }
+}

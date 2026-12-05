@@ -1,6 +1,7 @@
-import type { Usuario } from "@/shared";
+import { pode, type Usuario } from "@/shared";
 import {
   BookOpen,
+  ClipboardList,
   Factory,
   Handshake,
   House,
@@ -20,7 +21,7 @@ export interface ItemMenu {
   rotulo: string;
   caminho: string;
   icone: LucideIcon;
-  /** Chave do módulo, usada pelas permissões (HA-4). */
+  /** Chave do módulo (tabela Modulo do backend), usada pelas permissões. */
   modulo: string;
 }
 
@@ -31,18 +32,23 @@ export interface SecaoMenu {
   itens: ItemMenu[];
 }
 
-/** Menu lateral. Cada página nova entra aqui junto com a rota em `rotas.tsx`. */
+/**
+ * Menu lateral. Cada página nova entra aqui junto com a rota em `rotas.tsx`.
+ * Módulo novo também precisa existir no backend (tabela Modulo, migration em apps/contas) com a mesma
+ * chave, para aparecer na matriz de permissões do usuário.
+ */
 export const SECOES_MENU: SecaoMenu[] = [
   {
     itens: [
       { rotulo: "Início", caminho: "/", icone: House, modulo: "home" },
       { rotulo: "PCP", caminho: "/pcp", icone: Factory, modulo: "pcp" },
+      { rotulo: "Cadastros", caminho: "/cadastros", icone: ClipboardList, modulo: "cadastros" },
       { rotulo: "Comercial", caminho: "/comercial", icone: Handshake, modulo: "comercial" },
       { rotulo: "Financeiro", caminho: "/financeiro", icone: Landmark, modulo: "financeiro" },
       { rotulo: "Estoque", caminho: "/estoque", icone: Warehouse, modulo: "estoque" },
-      { rotulo: "DP / RH", caminho: "/dp-rh", icone: Users, modulo: "dp_rh" },
+      { rotulo: "DP / RH", caminho: "/dp-rh", icone: Users, modulo: "dp-rh" },
       { rotulo: "Marketing", caminho: "/marketing", icone: Megaphone, modulo: "marketing" },
-      { rotulo: "Manual de Gestão", caminho: "/manual-gestao", icone: BookOpen, modulo: "manual_gestao" },
+      { rotulo: "Manual de Gestão", caminho: "/manual-gestao", icone: BookOpen, modulo: "manual-gestao" },
     ],
   },
   {
@@ -58,12 +64,12 @@ export const SECOES_MENU: SecaoMenu[] = [
   },
 ];
 
-/**
- * Se o usuário vê o item no menu.
- * Por enquanto todo usuário logado vê os módulos; as permissões por módulo/tela entram no HA-4.
- */
-export function podeVer(_item: ItemMenu, _usuario: Usuario): boolean {
-  return true;
+/** Módulos que todo usuário logado vê (não estão na matriz de permissões). */
+const LIVRES = new Set(["home", "admin"]);
+
+/** Se o usuário vê o item no menu: precisa de "visualizar" no módulo (admin vê tudo). */
+export function podeVer(item: ItemMenu, usuario: Usuario): boolean {
+  return LIVRES.has(item.modulo) || pode(usuario, item.modulo);
 }
 
 export function secoesVisiveis(usuario: Usuario): SecaoMenu[] {

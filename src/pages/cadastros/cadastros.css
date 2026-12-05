@@ -1,0 +1,27 @@
+.pagina-cadastros {
+  .abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-1);
+    margin-bottom: var(--espaco-5);
+    border-bottom: 1px solid var(--cor-borda);
+
+    a {
+      margin-bottom: -1px;
+      padding: var(--espaco-2) var(--espaco-4);
+      border-bottom: 2px solid transparent;
+      color: var(--cor-texto-suave);
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--cor-marca-700);
+      }
+
+      &.active {
+        border-bottom-color: var(--cor-marca-700);
+        color: var(--cor-marca-700);
+      }
+    }
+  }
+}

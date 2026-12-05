@@ -45,13 +45,20 @@ export function criarClienteApi({ baseUrl, armazenamento, aoExpirarSessao }: Con
 
   async function chamar(metodo: Metodo, caminho: string, opcoes: OpcoesRequisicao, token?: string) {
     const headers: Record<string, string> = { Accept: "application/json" };
-    if (opcoes.corpo !== undefined) headers["Content-Type"] = "application/json";
+    // FormData (envio de arquivo): o navegador monta o Content-Type com o boundary.
+    const ehArquivo = opcoes.corpo instanceof FormData;
+    if (opcoes.corpo !== undefined && !ehArquivo) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
 
     return fetch(`${base}${caminho}`, {
       method: metodo,
       headers,
-      body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
+      body:
+        opcoes.corpo === undefined
+          ? undefined
+          : ehArquivo
+            ? (opcoes.corpo as FormData)
+            : JSON.stringify(opcoes.corpo),
       signal: opcoes.sinal,
     });
   }
@@ -145,6 +152,13 @@ export function criarClienteApi({ baseUrl, armazenamento, aoExpirarSessao }: Con
 
     redefinirSenha: (uid: string, token: string, novaSenha: string) =>
       requisitar<null>("POST", "/auth/senha/redefinir/", {
+        corpo: { uid, token, nova_senha: novaSenha },
+        autenticar: false,
+      }),
+
+    /** Primeira senha, pelo link do e-mail de convite. */
+    criarSenha: (uid: string, token: string, novaSenha: string) =>
+      requisitar<null>("POST", "/auth/senha/criar/", {
         corpo: { uid, token, nova_senha: novaSenha },
         autenticar: false,
       }),

@@ -1,0 +1,104 @@
+.pagina-precos-faccao {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .formulario-preco {
+    margin-bottom: var(--espaco-4);
+    padding: var(--espaco-4) var(--espaco-5);
+
+    .titulo-formulario {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--espaco-3);
+      margin-bottom: var(--espaco-3);
+
+      h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+    }
+
+    .alerta-erro {
+      margin-bottom: var(--espaco-3);
+    }
+
+    .campos {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) minmax(120px, 160px) minmax(200px, 2fr) auto;
+      align-items: start;
+      gap: var(--espaco-3);
+
+      /* Alinha o botão com os campos (abaixo do rótulo). */
+      > .botao {
+        margin-top: 22px;
+      }
+
+      @media (max-width: 720px) {
+        grid-template-columns: 1fr;
+
+        > .botao {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tipo {
+    font-weight: 500;
+  }
+
+  .valor {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .definir {
+    color: var(--cor-destaque-escuro);
+    font-weight: 500;
+  }
+
+  .falta {
+    color: var(--cor-texto-suave);
+    font-style: italic;
+  }
+
+  .acoes {
+    width: 1%;
+    white-space: nowrap;
+
+    .botao + .botao {
+      margin-left: var(--espaco-2);
+    }
+
+    .perigo {
+      color: var(--cor-erro);
+    }
+  }
+
+  tr.editando td {
+    background: var(--cor-marca-50);
+  }
+}

@@ -1,0 +1,130 @@
+.pagina-usuario-form {
+  max-width: 760px;
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+    margin-bottom: var(--espaco-3);
+    color: var(--cor-marca-500);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--cor-marca-700);
+    }
+  }
+
+  .identidade {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-4);
+  }
+
+  .opcional {
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+
+  .campo-check .etiqueta {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .aviso-senha {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .linha-senha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+  }
+
+  .enviado {
+    font-size: 13px;
+    color: var(--cor-sucesso);
+  }
+
+  .ajuda-secao {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+  }
+
+  .setores-coletor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+  }
+
+  .opcao-setor {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    padding: 6px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:has(input:checked) {
+      border-color: var(--cor-marca-500);
+      background: var(--cor-marca-100);
+    }
+
+    input {
+      margin: 0;
+    }
+  }
+
+  .carregando {
+    color: var(--cor-texto-suave);
+  }
+
+  .formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+    padding: var(--espaco-5);
+
+    & + .formulario {
+      margin-top: var(--espaco-4);
+    }
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+
+    & + section {
+      padding-top: var(--espaco-5);
+      border-top: 1px solid var(--cor-borda);
+    }
+  }
+
+  h2 {
+    font-size: 15px;
+    color: var(--cor-marca-700);
+  }
+
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--espaco-4);
+
+    .largo {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--espaco-2);
+  }
+}
