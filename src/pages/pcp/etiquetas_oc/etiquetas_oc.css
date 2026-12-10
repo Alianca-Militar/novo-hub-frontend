@@ -1,0 +1,176 @@
+/*
+ * Etiqueta da parte do corte. O tamanho ainda vai ser confirmado: ajuste as duas medidas abaixo
+ * (e o @page etiqueta-parte, que precisa dos mesmos números).
+ */
+:root {
+  --etiqueta-parte-largura: 50mm;
+  --etiqueta-parte-altura: 30mm;
+}
+
+.pagina-etiquetas-oc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .barra-impressao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    .contagem {
+      margin-left: auto;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .vazio {
+    color: var(--cor-texto-suave);
+  }
+
+  .grupo h2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin: 0 0 var(--espaco-2);
+    font-size: 15px;
+
+    span {
+      font-weight: 400;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+  }
+
+  .previa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+
+    .etiqueta-parte {
+      zoom: 1.6;
+      outline: 1px solid var(--cor-borda);
+    }
+
+    &.bipada .etiqueta-parte {
+      outline-color: var(--cor-sucesso);
+      background: var(--cor-sucesso-fundo);
+    }
+
+    .selo {
+      display: flex;
+      align-items: center;
+      gap: var(--espaco-1);
+      margin: 0;
+      font-size: 12px;
+      color: var(--cor-sucesso);
+    }
+  }
+}
+
+/* Mesma etiqueta (em mm) na tela e no papel; na tela, a prévia só é ampliada (zoom). */
+.etiqueta-parte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  box-sizing: border-box;
+  width: var(--etiqueta-parte-largura);
+  height: var(--etiqueta-parte-altura);
+  padding: 1.5mm 2mm;
+  overflow: hidden;
+  color: #000;
+  background: #fff;
+  font-family: "Arial Narrow", Arial, Helvetica, sans-serif;
+  font-size: 7pt;
+  line-height: 1.15;
+
+  .linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  .topo {
+    font-size: 8pt;
+  }
+
+  .descricao {
+    overflow: hidden;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .parte {
+    font-size: 9pt;
+  }
+
+  .barras {
+    display: flex;
+    justify-content: center;
+    height: 9mm;
+    margin-top: auto;
+
+    /* 0,25 mm por barra = 2 pontos na Zebra de 203 dpi (lê bem em qualquer leitor). */
+    svg {
+      display: block;
+      width: calc(var(--modulos) * 0.25mm);
+      height: 100%;
+    }
+  }
+
+  .codigo {
+    text-align: center;
+    white-space: nowrap;
+    font-size: 7pt;
+    letter-spacing: 0.04em;
+  }
+}
+
+.impressao-etiquetas-partes {
+  display: none;
+}
+
+/*
+ * PROVISÓRIO (para teste): etiquetas em folha A4, 3 colunas × 8 linhas, com linha de corte.
+ * Na Zebra, volta para uma etiqueta por página (@page com o tamanho da etiqueta e break-after: page).
+ */
+@page etiqueta-parte {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  body:has(.impressao-etiquetas-partes) > *:not(.impressao-etiquetas-partes) {
+    display: none !important;
+  }
+
+  .impressao-etiquetas-partes {
+    display: grid;
+    grid-template-columns: repeat(3, var(--etiqueta-parte-largura));
+    grid-auto-rows: var(--etiqueta-parte-altura);
+    gap: 3mm 4mm;
+    justify-content: center;
+    page: etiqueta-parte;
+
+    .etiqueta-parte {
+      outline: 0.2mm dashed #999;
+      break-inside: avoid;
+    }
+  }
+}

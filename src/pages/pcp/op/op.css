@@ -1,0 +1,241 @@
+.pagina-op {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--espaco-1);
+  }
+
+  .bloco {
+    padding: var(--espaco-5);
+
+    h2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--espaco-2);
+      margin: 0 0 var(--espaco-4);
+      font-size: 18px;
+
+      span:not(.etiqueta) {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  .titulo-bloco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    margin-bottom: var(--espaco-4);
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  .acoes-bloco {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  .dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--espaco-3) var(--espaco-5);
+    margin: 0;
+
+    .largo {
+      grid-column: 1 / -1;
+    }
+
+    dt {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .faccionista {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+
+    .botao-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+    }
+  }
+
+  .ajuda {
+    margin: 0 0 var(--espaco-3);
+    color: var(--cor-texto-suave);
+  }
+
+  .alerta-erro {
+    margin-top: var(--espaco-3);
+  }
+
+  .itens-producao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--espaco-3);
+      padding: var(--espaco-3) var(--espaco-4);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+
+      small,
+      span {
+        color: var(--cor-texto-suave);
+      }
+
+      b {
+        color: var(--cor-texto);
+      }
+    }
+
+    .acoes-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--espaco-2);
+
+      input {
+        width: 80px;
+        padding: var(--espaco-1) var(--espaco-2);
+        border: 1px solid var(--cor-marca-200);
+        border-radius: var(--raio);
+        font: inherit;
+        text-align: right;
+      }
+    }
+  }
+
+  .embalagem p {
+    margin: var(--espaco-3) 0 0;
+  }
+
+  .itens-embalagem {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--espaco-2);
+      padding: var(--espaco-2) var(--espaco-3);
+      border-radius: var(--raio);
+      background: var(--cor-marca-50);
+      font-variant-numeric: tabular-nums;
+
+      &.completo {
+        background: var(--cor-sucesso-fundo);
+        color: var(--cor-sucesso);
+      }
+
+      small {
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  .destinos {
+    display: flex;
+    gap: var(--espaco-5);
+    margin-bottom: var(--espaco-2);
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-2);
+      cursor: pointer;
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .codigo-pacote {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+  }
+
+  .tabela small {
+    color: var(--cor-texto-suave);
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eventos-op {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 var(--espaco-3);
+      font-size: 13px;
+
+      span {
+        grid-row: span 2;
+        color: var(--cor-texto-suave);
+      }
+
+      small {
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+}

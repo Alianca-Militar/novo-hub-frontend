@@ -1,0 +1,160 @@
+/* Folha da OC: prévia na tela e impressão em A4 retrato (página nomeada, não briga com as etiquetas). */
+
+.pagina-imprimir-oc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .barra-impressao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+  }
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+  }
+
+  .previa-folha {
+    overflow-x: auto;
+    padding: var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: #fff;
+  }
+}
+
+.folha-oc {
+  min-width: 640px;
+  color: #0e1c36;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #0e1c36;
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .referencia {
+      margin: 4px 0 0;
+      font-size: 14px;
+    }
+  }
+
+  .codigo-oc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+
+    .barras {
+      width: 220px;
+      height: 56px;
+
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    strong {
+      font-size: 20px;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 16px;
+    margin: 12px 0;
+
+    .largo {
+      grid-column: 1 / -1;
+    }
+
+    dt {
+      font-size: 11px;
+      color: #64799f;
+    }
+
+    dd {
+      margin: 2px 0 0;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 5px 6px;
+      border: 1px solid #9aabc9;
+      text-align: left;
+    }
+
+    th {
+      background: #f4f6fa;
+      font-size: 11px;
+    }
+
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .obs {
+      width: 22%;
+    }
+
+    tfoot td {
+      font-weight: 700;
+    }
+  }
+
+  .partes {
+    margin: 10px 0 0;
+    font-size: 12px;
+  }
+}
+
+.impressao-oc {
+  display: none;
+}
+
+@page folha-oc {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body:has(.impressao-oc) > *:not(.impressao-oc) {
+    display: none !important;
+  }
+
+  .impressao-oc {
+    display: block;
+    page: folha-oc;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+    .folha-oc {
+      min-width: 0;
+      font-size: 10pt;
+    }
+  }
+}

@@ -44,6 +44,8 @@ export interface Referencia {
   corporacao: string;
   genero: Genero;
   genero_rotulo: string;
+  /** Até 25 letras: vai na etiqueta das partes do corte. */
+  descricao_resumida: string;
   observacoes: string;
   ativo: boolean;
   produtos: Produto[];
@@ -68,6 +70,7 @@ export type DadosReferencia = Pick<
   | "tipo_corporacao"
   | "corporacao"
   | "genero"
+  | "descricao_resumida"
   | "observacoes"
   | "ativo"
 > & { produtos?: ItemGrade[] };

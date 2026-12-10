@@ -1,0 +1,241 @@
+import { mensagemDeErro } from "@/shared";
+import { ArrowLeft, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
+
+import {
+  DESTINOS,
+  useGerarOp,
+  useItensDisponiveis,
+  type DestinoOp,
+  type ItemDisponivel,
+  type OcDisponivel,
+} from "../ordens_producao/ordens_producao_api";
+
+import "./nova_op.css";
+
+/** Item escolhido para a OP, com a OC de onde veio. */
+interface ItemDaOp extends ItemDisponivel {
+  oc: string;
+  referencia: number;
+}
+
+const rotulo = (item: ItemDisponivel) => [item.cor, item.tamanho].filter(Boolean).join(" ");
+
+/**
+ * PCP → Nova OP: lista as OCs conferidas com os itens disponíveis. "+ Adicionar" põe o item na OP e abre
+ * a janela da OP (destino, observações, Gerar OP). Só junta itens da mesma referência.
+ */
+export function NovaOp() {
+  const navegar = useNavigate();
+  const { data: ocs, isPending, error } = useItensDisponiveis();
+  const gerar = useGerarOp();
+  const [itens, setItens] = useState<ItemDaOp[]>([]);
+  const [fechadas, setFechadas] = useState<Set<number>>(new Set());
+  const [janelaAberta, setJanelaAberta] = useState(false);
+  const [destino, setDestino] = useState<DestinoOp>("interno");
+  const [observacoes, setObservacoes] = useState("");
+
+  const referenciaDaOp = itens[0]?.referencia ?? null;
+  const total = itens.reduce((soma, i) => soma + i.cortada, 0);
+
+  function adicionar(oc: OcDisponivel, item: ItemDisponivel) {
+    setItens((atual) => [...atual, { ...item, oc: oc.codigo, referencia: oc.referencia }]);
+    gerar.reset();
+    setJanelaAberta(true);
+  }
+
+  function remover(id: number) {
+    setItens((atual) => atual.filter((i) => i.id !== id));
+    gerar.reset();
+  }
+
+  function alternar(oc: number) {
+    setFechadas((atual) => {
+      const nova = new Set(atual);
+      if (nova.has(oc)) nova.delete(oc);
+      else nova.add(oc);
+      return nova;
+    });
+  }
+
+  function gerarOp() {
+    if (itens.length === 0) return;
+    gerar.mutate(
+      { itens: itens.map((i) => i.id), destino, observacoes },
+      { onSuccess: () => navegar("/pcp/ops") },
+    );
+  }
+
+  return (
+    <div className="pagina-nova-op">
+      <Link to="/pcp/ops" className="botao-link voltar">
+        <ArrowLeft size={16} />
+        Voltar
+      </Link>
+      <h1>Nova ordem de produção</h1>
+
+      {isPending && <p className="carregando-tela">Carregando…</p>}
+      {error && (
+        <div className="alerta-erro" role="alert">
+          {mensagemDeErro(error, "Não foi possível carregar as OCs conferidas.")}
+        </div>
+      )}
+      {ocs?.length === 0 && (
+        <div className="cartao vazio">
+          Nenhuma OC com item conferido disponível. Lance os pacotes e confira uma OC em Ordens de corte.
+        </div>
+      )}
+      {ocs && ocs.length > 0 && (
+        <p className="ajuda">
+          Clique em <strong>+ Adicionar</strong> nos itens conferidos. Itens da mesma referência podem ir
+          juntos na mesma OP, mesmo de OCs diferentes.
+        </p>
+      )}
+
+      <div className="ocs">
+        {ocs?.map((oc) => {
+          const aberta = !fechadas.has(oc.id);
+          const outraReferencia = referenciaDaOp !== null && referenciaDaOp !== oc.referencia;
+          return (
+            <section key={oc.id} className={`cartao oc${outraReferencia ? " outra-referencia" : ""}`}>
+              <button
+                type="button"
+                className="cabecalho-oc"
+                onClick={() => alternar(oc.id)}
+                aria-expanded={aberta}
+              >
+                <strong>{oc.codigo}</strong>
+                <span>
+                  {oc.referencia_codigo} · {oc.referencia_descricao}
+                </span>
+                <small>
+                  {new Date(oc.conferida_em).toLocaleDateString("pt-BR")} · {oc.itens.length} item(ns)
+                </small>
+                {aberta ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </button>
+              {aberta && (
+                <ul>
+                  {oc.itens.map((item) => {
+                    const naOp = itens.some((i) => i.id === item.id);
+                    return (
+                      <li key={item.id}>
+                        <div>
+                          <strong>{item.codigo}</strong>
+                          <span>{item.descricao}</span>
+                          <small>{rotulo(item)}</small>
+                        </div>
+                        <b className="quantidade">{item.cortada} un</b>
+                        {naOp ? (
+                          <span className="na-op">Na OP</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="botao botao-secundario botao-pequeno"
+                            disabled={outraReferencia}
+                            title={outraReferencia ? "A OP já tem itens de outra referência" : undefined}
+                            onClick={() => adicionar(oc, item)}
+                          >
+                            <Plus size={14} />
+                            Adicionar
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {itens.length > 0 && !janelaAberta && (
+        <div className="barra-op">
+          <span>
+            OP em montagem: <strong>{itens.length} item(ns)</strong> · {total} peças
+          </span>
+          <button className="botao botao-primario" onClick={() => setJanelaAberta(true)}>
+            Ver OP
+          </button>
+        </div>
+      )}
+
+      <JanelaFormulario
+        aberta={janelaAberta}
+        titulo="Nova OP"
+        textoSalvar={`Gerar OP (${total} peças)`}
+        processando={gerar.isPending}
+        erro={
+          gerar.error
+            ? mensagemDeErro(gerar.error)
+            : itens.length === 0
+              ? "Adicione pelo menos um item."
+              : null
+        }
+        aoSalvar={gerarOp}
+        aoFechar={() => setJanelaAberta(false)}
+      >
+        <div className="janela-op">
+          <ul className="itens-op">
+            {itens.map((item) => (
+              <li key={item.id}>
+                <div>
+                  <strong>
+                    {item.codigo} · {rotulo(item)}
+                  </strong>
+                  <small>
+                    {item.oc} · {item.descricao}
+                  </small>
+                </div>
+                <b>{item.cortada} un</b>
+                <button
+                  type="button"
+                  className="botao-link perigo"
+                  aria-label={`Tirar ${item.codigo} da OP`}
+                  onClick={() => remover(item.id)}
+                >
+                  <X size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="botao-link adicionar-mais" onClick={() => setJanelaAberta(false)}>
+            <Plus size={14} />
+            Adicionar mais itens
+          </button>
+
+          <fieldset className="destino">
+            <legend>Destino</legend>
+            {DESTINOS.map((d) => (
+              <label key={d.valor}>
+                <input
+                  type="radio"
+                  name="destino"
+                  value={d.valor}
+                  checked={destino === d.valor}
+                  onChange={() => setDestino(d.valor)}
+                />
+                {d.rotulo}
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="campo">
+            <label htmlFor="op-observacoes">
+              Observações <span className="opcional">(opcional)</span>
+            </label>
+            <input
+              id="op-observacoes"
+              maxLength={300}
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+            />
+          </div>
+        </div>
+      </JanelaFormulario>
+    </div>
+  );
+}

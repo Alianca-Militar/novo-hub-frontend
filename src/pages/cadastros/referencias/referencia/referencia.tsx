@@ -113,6 +113,7 @@ function dadosDe(r: Referencia): Omit<DadosReferencia, "produtos"> {
     tipo_corporacao: r.tipo_corporacao,
     corporacao: r.corporacao,
     genero: r.genero,
+    descricao_resumida: r.descricao_resumida,
     observacoes: r.observacoes,
     ativo: r.ativo,
   };
@@ -341,6 +342,19 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
                   descricao="Referência ativa"
                   desabilitado={!podeEditar}
                   aoAlternar={(ativo) => mudar("ativo", ativo)}
+                />
+              </div>
+              <div className="campo largo">
+                <label htmlFor="ref-descricao-resumida">
+                  Descrição resumida{" "}
+                  <span className="opcional">(vai na etiqueta das partes, até 25 letras)</span>
+                </label>
+                <input
+                  id="ref-descricao-resumida"
+                  maxLength={25}
+                  value={dados.descricao_resumida}
+                  disabled={!podeEditar}
+                  onChange={(e) => mudar("descricao_resumida", e.target.value.toUpperCase())}
                 />
               </div>
               <div className="campo largo">

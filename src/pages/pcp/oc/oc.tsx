@@ -1,0 +1,446 @@
+import { ErroApi, mensagemDeErro } from "@/shared";
+import { ArrowLeft, CheckCheck, Plus, Printer, Save, Tags, Undo2, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router";
+
+import { usePermissao } from "@/auth/use_permissao";
+import { Confirmacao } from "@/components/confirmacao/confirmacao";
+
+import {
+  CLASSE_STATUS_OC,
+  dataHora,
+  useCancelarOc,
+  useConferirOc,
+  useDesfazerConferencia,
+  useOc,
+  useSalvarPacotes,
+  type ItemOc,
+  type OrdemCorteDetalhe,
+  type PacotesOc,
+} from "../ordens_corte/ordens_corte_api";
+
+import "./oc.css";
+
+/** PCP → uma OC: dados, grade (pedido × cortado), pacotes do corte, conferência e histórico. */
+export function OcPagina() {
+  const id = Number(useParams().id);
+  const pode = usePermissao("pcp");
+  const { data: oc, isPending, error } = useOc(id);
+  const cancelar = useCancelarOc();
+  const [confirmarCancelar, setConfirmarCancelar] = useState(false);
+
+  if (isPending) return <p className="carregando-tela">Carregando…</p>;
+  if (error || !oc) {
+    const naoExiste = error instanceof ErroApi && error.status === 404;
+    return (
+      <div className="alerta-erro" role="alert">
+        {naoExiste ? "OC não encontrada." : mensagemDeErro(error, "Não foi possível carregar a OC.")}{" "}
+        <Link to="/pcp/ocs">Voltar para as ordens de corte</Link>
+      </div>
+    );
+  }
+
+  const cortada = oc.itens.reduce((soma, item) => soma + item.cortada, 0);
+  const quem = (em: string | null, por: string | null) => (em ? `${dataHora(em)} por ${por ?? "—"}` : "");
+  const dados: [string, string][] = [
+    ["Referência", `${oc.referencia_codigo} · ${oc.referencia_descricao}`],
+    ["Peças pedidas", String(oc.pecas)],
+    ["Peças cortadas", cortada ? String(cortada) : ""],
+    ["Criada", quem(oc.criada_em, oc.criada_por)],
+    ["Corte iniciado", quem(oc.iniciada_em, oc.iniciada_por)],
+    ["Conferida", quem(oc.conferida_em, oc.conferida_por)],
+    ["Corte fechado", quem(oc.fechada_em, oc.fechada_por)],
+    ["Etiquetas bipadas", oc.etiquetas.total ? `${oc.etiquetas.bipadas} de ${oc.etiquetas.total}` : ""],
+    ["Observações", oc.observacoes],
+  ];
+
+  return (
+    <div className="pagina-oc">
+      <Link to="/pcp/ocs" className="botao-link voltar">
+        <ArrowLeft size={16} />
+        Voltar
+      </Link>
+
+      <section className="cartao bloco">
+        <div className="titulo-bloco">
+          <h2>
+            {oc.codigo}
+            <span className={`etiqueta ${CLASSE_STATUS_OC[oc.status]}`}>{oc.status_rotulo}</span>
+            {oc.conferida_em && oc.status === "em_corte" && (
+              <span className="etiqueta sucesso">Conferida</span>
+            )}
+          </h2>
+          <div className="acoes-bloco">
+            <Link to={`/pcp/ocs/${oc.id}/imprimir`} className="botao botao-secundario botao-pequeno">
+              <Printer size={14} />
+              Imprimir OC
+            </Link>
+            {oc.etiquetas.total > 0 && (
+              <Link to={`/pcp/ocs/${oc.id}/etiquetas`} className="botao botao-secundario botao-pequeno">
+                <Tags size={14} />
+                Etiquetas das partes
+              </Link>
+            )}
+            {pode("editar") && oc.status === "aberta" && (
+              <button className="botao botao-perigo botao-pequeno" onClick={() => setConfirmarCancelar(true)}>
+                <X size={14} />
+                Cancelar OC
+              </button>
+            )}
+          </div>
+        </div>
+
+        <dl className="dados">
+          {dados.map(([rotulo, valor]) => (
+            <div key={rotulo} className={rotulo === "Observações" ? "largo" : ""}>
+              <dt>{rotulo}</dt>
+              <dd>{valor || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Grade oc={oc} />
+      <Pacotes oc={oc} editavel={pode("editar")} />
+
+      <section className="cartao bloco">
+        <h2>Histórico</h2>
+        <ol className="eventos-oc">
+          {oc.eventos.map((e) => (
+            <li key={e.id} className={e.ok ? "" : "recusado"}>
+              <span>{dataHora(e.criado_em)}</span>
+              <strong>{e.ok ? e.tipo_rotulo : `${e.tipo_rotulo}: recusado`}</strong>
+              <small>
+                {[e.usuario, e.estacao, e.codigo_lido].filter(Boolean).join(" · ")}
+                {!e.ok && e.mensagem && ` — ${e.mensagem}`}
+              </small>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Confirmacao
+        aberta={confirmarCancelar}
+        titulo={`Cancelar a ${oc.codigo}?`}
+        textoConfirmar="Cancelar OC"
+        tipo="perigo"
+        processando={cancelar.isPending}
+        erro={cancelar.error ? mensagemDeErro(cancelar.error) : null}
+        aoConfirmar={() => cancelar.mutate(oc.id, { onSuccess: () => setConfirmarCancelar(false) })}
+        aoCancelar={() => {
+          cancelar.reset();
+          setConfirmarCancelar(false);
+        }}
+      >
+        <p>O corte não vai mais conseguir iniciar esta OC. A OC continua no histórico como cancelada.</p>
+      </Confirmacao>
+    </div>
+  );
+}
+
+const rotuloItem = (item: ItemOc) => [item.cor, item.tamanho].filter(Boolean).join(" ") || item.codigo;
+
+/** Grade cor × tamanho com o pedido e o cortado (o pedido não muda; o cortado vem dos pacotes). */
+function Grade({ oc }: { oc: OrdemCorteDetalhe }) {
+  const cores = [...new Set(oc.itens.map((i) => i.cor ?? ""))];
+  const tamanhos = [...new Set(oc.itens.map((i) => i.tamanho ?? ""))]; // já vêm na ordem da grade
+  const celula = new Map(oc.itens.map((i) => [`${i.cor ?? ""}|${i.tamanho ?? ""}`, i]));
+  const teveCorte = oc.itens.some((i) => i.pacotes.length > 0);
+
+  return (
+    <section className="cartao bloco">
+      <h2>
+        Grade <span>{teveCorte ? "(pedido / cortado)" : "(pedido)"}</span>
+      </h2>
+      <div className="tabela-rolagem">
+        <table className="grade-oc">
+          <thead>
+            <tr>
+              <th>Cor</th>
+              {tamanhos.map((t) => (
+                <th key={t}>{t || "—"}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {cores.map((cor) => (
+              <tr key={cor}>
+                <th>{cor || "—"}</th>
+                {tamanhos.map((tam) => {
+                  const item = celula.get(`${cor}|${tam}`);
+                  if (!item) return <td key={tam} />;
+                  const diferente = teveCorte && item.cortada !== item.quantidade;
+                  return (
+                    <td key={tam} title={item.codigo}>
+                      <strong>{item.quantidade}</strong>
+                      {teveCorte && <span className={diferente ? "diferente" : ""}> / {item.cortada}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** Rascunho dos pacotes: quantidades como texto (o campo pode ficar vazio enquanto digita). */
+type Rascunho = Record<number, string[]>;
+
+const rascunhoDe = (oc: OrdemCorteDetalhe): Rascunho =>
+  Object.fromEntries(oc.itens.map((i) => [i.id, i.pacotes.map((p) => String(p.quantidade))]));
+
+/** Pacotes do corte por SKU. Lançados com a OC em corte; conferir trava e gera as etiquetas. */
+function Pacotes({ oc, editavel: podeEditar }: { oc: OrdemCorteDetalhe; editavel: boolean }) {
+  const [rascunho, setRascunho] = useState<Rascunho>(() => rascunhoDe(oc));
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [confirmarConferir, setConfirmarConferir] = useState(false);
+  const [confirmarDesfazer, setConfirmarDesfazer] = useState(false);
+  const salvar = useSalvarPacotes();
+  const conferir = useConferirOc();
+  const desfazer = useDesfazerConferencia();
+
+  const editavel = podeEditar && oc.status === "em_corte" && !oc.conferida_em;
+  const salvo = useMemo(() => JSON.stringify(rascunhoDe(oc)), [oc]);
+  const alterado = JSON.stringify(rascunho) !== salvo;
+  const listaPacotes = Object.values(rascunho).flat();
+  const totalCortado = listaPacotes.reduce((soma, v) => soma + (Number(v) || 0), 0);
+  const etiquetasPrevistas = listaPacotes.length * oc.partes.length;
+
+  function mudar(item: number, mudanca: (pacotes: string[]) => string[]) {
+    setRascunho((atual) => ({ ...atual, [item]: mudanca(atual[item] ?? []) }));
+    setAviso(null);
+  }
+
+  /** Pacotes para enviar, ou null (com aviso) se algum estiver vazio. */
+  function pacotesValidos(): PacotesOc | null {
+    if (listaPacotes.some((v) => !Number(v))) {
+      setAviso("Todo pacote precisa ter quantidade. Preencha ou remova os pacotes vazios.");
+      return null;
+    }
+    return Object.fromEntries(
+      Object.entries(rascunho)
+        .filter(([, pacotes]) => pacotes.length > 0)
+        .map(([item, pacotes]) => [Number(item), pacotes.map(Number)]),
+    );
+  }
+
+  const erroAcao = salvar.error ?? conferir.error;
+
+  return (
+    <section className="cartao bloco pacotes-oc">
+      <div className="titulo-bloco">
+        <h2>
+          Pacotes do corte <span>({totalCortado} peças)</span>
+        </h2>
+        {oc.conferida_em && podeEditar && oc.status === "em_corte" && oc.etiquetas.bipadas === 0 && (
+          <button className="botao botao-secundario botao-pequeno" onClick={() => setConfirmarDesfazer(true)}>
+            <Undo2 size={14} />
+            Desfazer conferência
+          </button>
+        )}
+      </div>
+
+      {oc.status === "aberta" && (
+        <p className="aviso-aguardando">
+          <strong>Aguardando o corte iniciar.</strong> Os pacotes são liberados quando o corte bipar o código{" "}
+          {oc.codigo} no coletor (Corte → Iniciar corte).
+        </p>
+      )}
+      {oc.conferida_em && (
+        <p className="ajuda">
+          Conferida em {dataHora(oc.conferida_em)} por {oc.conferida_por ?? "—"}.{" "}
+          {oc.status === "em_corte" &&
+            (oc.etiquetas.bipadas === 0
+              ? "Para mudar os pacotes, desfaça a conferência (as etiquetas serão geradas de novo)."
+              : "O corte já começou a bipar as etiquetas: os pacotes não mudam mais.")}
+        </p>
+      )}
+      {editavel && (
+        <p className="ajuda">
+          Lance cada pacote cortado. A quantidade pode ser maior ou menor que a pedida, conforme o tecido.{" "}
+          {oc.partes.length > 0 ? (
+            <>
+              Cada pacote gera uma etiqueta por parte da ficha técnica:{" "}
+              <strong>{oc.partes.map((p) => `${p.nome} ×${p.quantidade}`).join(" · ")}</strong>.
+            </>
+          ) : (
+            <strong className="sem-partes">
+              A ficha técnica desta referência ainda não tem as partes do corte: cadastre antes de conferir.
+            </strong>
+          )}
+        </p>
+      )}
+
+      <div className="skus">
+        {oc.itens.map((item, posicao) => {
+          const pacotes = rascunho[item.id] ?? [];
+          const cortadaItem = pacotes.reduce((soma, v) => soma + (Number(v) || 0), 0);
+          if (!editavel && pacotes.length === 0 && oc.status !== "aberta") return null;
+          return (
+            <div key={item.id} className="sku">
+              <header>
+                <strong>{rotuloItem(item)}</strong>
+                <small>{item.codigo}</small>
+                <span>
+                  Pedida: <b>{item.quantidade}</b> · Cortada:{" "}
+                  <b className={pacotes.length && cortadaItem !== item.quantidade ? "diferente" : ""}>
+                    {cortadaItem}
+                  </b>
+                </span>
+              </header>
+              {pacotes.length > 0 && (
+                <table className="tabela tabela-pacotes">
+                  <thead>
+                    <tr>
+                      <th>Pacote</th>
+                      <th>Código</th>
+                      <th className="numero">Qtd</th>
+                      {editavel && <th aria-label="Remover" />}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pacotes.map((valor, i) => {
+                      // Começo do código das etiquetas: OC (6) + SKU na grade (2) + pacote (2).
+                      const codigo = [String(oc.numero).padStart(6, "0"), posicao + 1, i + 1]
+                        .map((n) => String(n).padStart(2, "0"))
+                        .join(" ");
+                      return (
+                        <tr key={i}>
+                          <td>
+                            {i + 1}/{pacotes.length}
+                          </td>
+                          <td className="codigo-pacote">{codigo}</td>
+                          <td className="numero">
+                            {editavel ? (
+                              <input
+                                inputMode="numeric"
+                                aria-label={`Quantidade do pacote ${i + 1} de ${rotuloItem(item)}`}
+                                value={valor}
+                                onChange={(e) =>
+                                  mudar(item.id, (atual) =>
+                                    atual.map((v, j) => (j === i ? e.target.value.replace(/\D/g, "") : v)),
+                                  )
+                                }
+                              />
+                            ) : (
+                              valor
+                            )}
+                          </td>
+                          {editavel && (
+                            <td className="remover">
+                              <button
+                                type="button"
+                                className="botao-link perigo"
+                                tabIndex={-1}
+                                aria-label={`Remover o pacote ${i + 1}`}
+                                onClick={() => mudar(item.id, (atual) => atual.filter((_, j) => j !== i))}
+                              >
+                                <X size={14} />
+                              </button>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+              {(editavel || (podeEditar && oc.status === "aberta")) && (
+                <button
+                  type="button"
+                  className="botao botao-secundario botao-pequeno"
+                  disabled={!editavel}
+                  title={editavel ? undefined : "Liberado quando o corte bipar a OC no coletor"}
+                  onClick={() => mudar(item.id, (atual) => [...atual, ""])}
+                >
+                  <Plus size={14} />
+                  Pacote
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {(aviso || erroAcao) && (
+        <div className="alerta-erro" role="alert">
+          {aviso ?? mensagemDeErro(erroAcao)}
+        </div>
+      )}
+
+      {editavel && (
+        <div className="rodape-pacotes">
+          {alterado && <span className="nao-salvo">Alterações não salvas</span>}
+          <button
+            className="botao botao-secundario"
+            disabled={!alterado || salvar.isPending}
+            onClick={() => {
+              const pacotes = pacotesValidos();
+              if (pacotes) salvar.mutate({ id: oc.id, dados: pacotes });
+            }}
+          >
+            <Save size={16} />
+            {salvar.isPending ? "Salvando…" : "Salvar"}
+          </button>
+          <button
+            className="botao botao-primario"
+            disabled={listaPacotes.length === 0 || oc.partes.length === 0}
+            onClick={() => {
+              if (pacotesValidos()) setConfirmarConferir(true);
+            }}
+          >
+            <CheckCheck size={16} />
+            Conferir
+          </button>
+        </div>
+      )}
+
+      <Confirmacao
+        aberta={confirmarConferir}
+        titulo={`Conferir a ${oc.codigo}?`}
+        textoConfirmar="Conferir e gerar etiquetas"
+        processando={conferir.isPending}
+        erro={conferir.error ? mensagemDeErro(conferir.error) : null}
+        aoConfirmar={() => {
+          const pacotes = pacotesValidos();
+          if (pacotes)
+            conferir.mutate({ id: oc.id, dados: pacotes }, { onSuccess: () => setConfirmarConferir(false) });
+        }}
+        aoCancelar={() => {
+          conferir.reset();
+          setConfirmarConferir(false);
+        }}
+      >
+        <p>
+          {totalCortado} peças cortadas (pedido: {oc.pecas}) em {listaPacotes.length} pacote(s). Vão ser
+          geradas <strong>{etiquetasPrevistas} etiquetas</strong> de partes para imprimir. Depois de conferir,
+          os pacotes só mudam desfazendo a conferência.
+        </p>
+      </Confirmacao>
+
+      <Confirmacao
+        aberta={confirmarDesfazer}
+        titulo="Desfazer a conferência?"
+        textoConfirmar="Desfazer"
+        tipo="perigo"
+        processando={desfazer.isPending}
+        erro={desfazer.error ? mensagemDeErro(desfazer.error) : null}
+        aoConfirmar={() =>
+          desfazer.mutate({ id: oc.id, dados: undefined }, { onSuccess: () => setConfirmarDesfazer(false) })
+        }
+        aoCancelar={() => {
+          desfazer.reset();
+          setConfirmarDesfazer(false);
+        }}
+      >
+        <p>
+          As {oc.etiquetas.total} etiquetas geradas são apagadas e os pacotes voltam a poder ser alterados. Se
+          as etiquetas já foram impressas, jogue fora e imprima de novo depois de conferir.
+        </p>
+      </Confirmacao>
+    </section>
+  );
+}

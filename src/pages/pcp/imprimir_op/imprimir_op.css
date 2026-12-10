@@ -1,0 +1,62 @@
+/* O que é só da folha da OP (a base vem de imprimir_oc.css). */
+.folha-op {
+  .item-op {
+    margin-top: 14px;
+    break-inside: avoid;
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 13px;
+
+      span {
+        font-weight: 400;
+      }
+    }
+  }
+
+  table .obs {
+    width: 30%;
+  }
+
+  /* Código de barras do pacote: 0,35 mm por barra (~38 mm de largura), alto, com folga entre as linhas. */
+  td.codigo-pacote {
+    width: 1%;
+    padding: 4mm 5mm 2mm;
+    text-align: center;
+    white-space: nowrap;
+
+    small {
+      display: block;
+      margin-top: 1mm;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+  }
+
+  .barras-pacote {
+    display: flex;
+    justify-content: center;
+    height: 13mm;
+
+    svg {
+      display: block;
+      width: calc(var(--modulos) * 0.35mm);
+      height: 100%;
+    }
+  }
+
+  .assinaturas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 48px;
+    break-inside: avoid;
+
+    div {
+      padding-top: 6px;
+      border-top: 1px solid #0e1c36;
+      text-align: center;
+      font-size: 12px;
+    }
+  }
+}

@@ -1,0 +1,162 @@
+.pagina-ordens-corte {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    select {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  .codigo {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Janelas da OC (o <dialog> fica fora da página). */
+.janela-formulario {
+  .ajuda-janela {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .vazio {
+    margin: 0;
+    padding: var(--espaco-3);
+    text-align: center;
+    color: var(--cor-texto-suave);
+  }
+
+  .lista-ref-oc {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+
+    button {
+      display: flex;
+      gap: var(--espaco-3);
+      padding: var(--espaco-2) var(--espaco-3);
+      border: none;
+      border-bottom: 1px solid var(--cor-borda);
+      background: none;
+      font: inherit;
+      text-align: left;
+      color: var(--cor-texto);
+      cursor: pointer;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: var(--cor-marca-50);
+      }
+
+      strong {
+        min-width: 56px;
+      }
+    }
+  }
+
+  .referencia-escolhida {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espaco-2);
+
+    span {
+      flex: 1;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .grade-rolagem {
+    overflow-x: auto;
+  }
+
+  .grade-oc {
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--espaco-1);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      padding-right: var(--espaco-3);
+      text-align: left;
+    }
+
+    input {
+      width: 64px;
+      padding: var(--espaco-1) var(--espaco-2);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      font: inherit;
+      text-align: right;
+    }
+  }
+
+  .opcional {
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+}

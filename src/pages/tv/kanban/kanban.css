@@ -1,0 +1,286 @@
+/* TV do kanban: fundo escuro, letras grandes, para ler de longe. Pensada para 1920 × 1080. */
+
+.tv-kanban {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cor-marca-900);
+  color: #fff;
+  font-size: 18px;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 24px;
+    background: var(--cor-marca-800);
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .relogio {
+    font-size: 32px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sem-conexao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: #b42318;
+    font-weight: 700;
+  }
+
+  .tela-cheia {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--cor-marca-400);
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--cor-marca-200);
+    cursor: pointer;
+  }
+
+  .carregando {
+    margin: auto;
+    font-size: 28px;
+    color: var(--cor-marca-300);
+  }
+
+  /* Largura mínima de cada coluna: se a tela não comportar todas, o quadro rola para o lado. */
+  --largura-coluna: 360px;
+
+  main {
+    display: grid;
+    flex: 1;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .coluna {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--cor-marca-700);
+
+    /* Estoques entre as etapas: um tom diferente para separar das produções. */
+    &.estoque {
+      background: color-mix(in srgb, var(--cor-marca-700) 70%, var(--cor-marca-900));
+    }
+
+    /* Fila do PCP (OCs ainda não iniciadas no corte). */
+    &.fila {
+      border-top: 4px solid var(--cor-destaque);
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 8px;
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .contagem {
+      min-width: 40px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      background: var(--cor-marca-500);
+      text-align: center;
+      font-size: 20px;
+    }
+
+    .resumo {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--cor-marca-200);
+    }
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 12px 14px;
+    border-left: 8px solid var(--cor-marca-300);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--cor-marca-800);
+
+    &.cortando {
+      border-left-color: var(--cor-destaque);
+    }
+
+    &.bipando {
+      border-left-color: #2e90fa;
+    }
+
+    &.preparando {
+      border-left-color: var(--cor-destaque);
+    }
+
+    &.preparado {
+      border-left-color: #12b76a;
+    }
+
+    &.embalando {
+      border-left-color: #7a5af8;
+    }
+
+    &.aguardando_entrada {
+      border-left-color: #0ba5ec;
+    }
+
+    &.devolvida {
+      border-left-color: #b42318;
+      background: #fde2df;
+    }
+
+    .numero-pacote {
+      font-size: 20px;
+    }
+
+    &.atencao {
+      background: #fff7e0;
+    }
+
+    &.parado {
+      background: #fde2df;
+
+      .tempo {
+        background: #b42318;
+        color: #fff;
+      }
+    }
+
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+
+      strong {
+        font-size: 26px;
+      }
+    }
+
+    .tempo {
+      padding: 2px 10px;
+      border-radius: 99px;
+      background: var(--cor-marca-100);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .produto {
+      margin: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 17px;
+    }
+
+    .rodape {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 16px;
+
+      .estado {
+        color: var(--cor-marca-500);
+      }
+
+      .pecas {
+        font-weight: 700;
+      }
+    }
+
+    .pacotes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 12px;
+      margin: 0;
+      padding: 6px 0 0;
+      border-top: 1px solid var(--cor-marca-100);
+      list-style: none;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cor-marca-600);
+
+      li {
+        overflow: hidden;
+        padding: 0 4px;
+        border-radius: 4px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        /* Estoque 1: o pacote já saiu (a preparação pegou); Produção: o pacote já entrou. */
+        &.marcado {
+          background: #d1fadf;
+          color: #067647;
+          font-weight: 700;
+        }
+      }
+    }
+
+    .progresso {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .barra {
+        flex: 1;
+        height: 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: var(--cor-marca-100);
+
+        span {
+          display: block;
+          height: 100%;
+          background: #2e90fa;
+        }
+      }
+
+      small {
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+}

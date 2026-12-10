@@ -1,7 +1,9 @@
 /**
- * Código de barras Code 128 (conjunto B: letras, números e símbolos ASCII), desenhado em SVG.
- * Lido por qualquer leitor/coletor. Usado nas etiquetas das caixas (CX00001...).
+ * Código de barras Code 128, desenhado em SVG: conjunto B (letras, números e símbolos) ou C (só números).
+ * Lido por qualquer leitor/coletor. Usado nas etiquetas das caixas, na folha da OC e nas etiquetas das partes.
  */
+
+import type { CSSProperties } from "react";
 
 // Larguras barra/espaço de cada símbolo (0–102 dados, 103–105 starts A/B/C, 106 stop).
 const PADROES = [
@@ -19,20 +21,37 @@ const PADROES = [
 ]; // prettier-ignore
 
 const START_B = 104;
+const START_C = 105;
 const STOP = 106;
+
+/**
+ * Símbolos do código. Só números (quantidade par) usa o conjunto C, que guarda dois dígitos por símbolo:
+ * o código fica com metade da largura (ex.: etiquetas das partes, 000001030102).
+ */
+function simbolos(texto: string): number[] {
+  if (/^(\d\d)+$/.test(texto)) return [START_C, ...texto.match(/\d\d/g)!.map(Number)];
+  return [
+    START_B,
+    ...[...texto].map((letra) => {
+      const valor = letra.charCodeAt(0) - 32;
+      if (valor < 0 || valor > 95) throw new Error(`Caractere fora do Code 128 B: ${letra}`);
+      return valor;
+    }),
+  ];
+}
 
 /** Sequência de larguras (módulos) alternando barra e espaço, começando por barra. */
 function larguras(texto: string): number[] {
-  const valores = [...texto].map((letra) => {
-    const valor = letra.charCodeAt(0) - 32;
-    if (valor < 0 || valor > 95) throw new Error(`Caractere fora do Code 128 B: ${letra}`);
-    return valor;
-  });
-  const verificador = valores.reduce((soma, valor, i) => soma + valor * (i + 1), START_B) % 103;
-  return [START_B, ...valores, verificador, STOP].flatMap((s) => [...PADROES[s]].map(Number));
+  const [inicio, ...valores] = simbolos(texto);
+  const verificador = valores.reduce((soma, valor, i) => soma + valor * (i + 1), inicio) % 103;
+  return [inicio, ...valores, verificador, STOP].flatMap((s) => [...PADROES[s]].map(Number));
 }
 
-/** SVG do código de barras (sem o texto). Altura em módulos; escala livre pelo CSS. */
+/**
+ * SVG do código de barras (sem o texto). Altura em módulos; escala livre pelo CSS. A variável CSS
+ * --modulos (largura total em módulos, com as zonas de silêncio) permite fixar o tamanho de cada barra
+ * na impressão: width: calc(var(--modulos) * 0.25mm).
+ */
 export function CodigoBarras({ texto, altura = 40 }: { texto: string; altura?: number }) {
   const barras: { x: number; largura: number }[] = [];
   let x = 10; // zona de silêncio (10 módulos) antes e depois
@@ -43,6 +62,7 @@ export function CodigoBarras({ texto, altura = 40 }: { texto: string; altura?: n
   const total = x + 10;
   return (
     <svg
+      style={{ "--modulos": total } as CSSProperties}
       viewBox={`0 0 ${total} ${altura}`}
       preserveAspectRatio="none"
       role="img"

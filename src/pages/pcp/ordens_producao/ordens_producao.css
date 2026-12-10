@@ -1,0 +1,83 @@
+.pagina-ordens-producao {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+    }
+
+    a.botao {
+      text-decoration: none;
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    select {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  .codigo {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .etapa {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--cor-texto-suave);
+  }
+
+  .datas {
+    white-space: nowrap;
+  }
+
+  .acoes {
+    width: 1%;
+    white-space: nowrap;
+  }
+}

@@ -22,6 +22,7 @@ import { Faccionistas } from "@/pages/cadastros/faccionistas/faccionistas";
 import { FichaPagina } from "@/pages/cadastros/fichas/ficha/ficha";
 import { Fichas } from "@/pages/cadastros/fichas/fichas";
 import { GruposSap } from "@/pages/cadastros/grupos_sap/grupos_sap";
+import { Horarios } from "@/pages/cadastros/horarios/horarios";
 import { Maquinas } from "@/pages/cadastros/maquinas/maquinas";
 import { MateriasPrimas } from "@/pages/cadastros/materias_primas/materias_primas";
 import { Partes } from "@/pages/cadastros/partes/partes";
@@ -39,7 +40,17 @@ import { Home } from "@/pages/home/home";
 import { ManualGestao } from "@/pages/manual_gestao/manual_gestao";
 import { Marketing } from "@/pages/marketing/marketing";
 import { MinhaConta } from "@/pages/minha_conta/minha_conta";
+import { EtiquetasOc } from "@/pages/pcp/etiquetas_oc/etiquetas_oc";
+import { Estoque as EstoquePcp } from "@/pages/pcp/estoque/estoque";
+import { ImprimirOc } from "@/pages/pcp/imprimir_oc/imprimir_oc";
+import { ImprimirOp } from "@/pages/pcp/imprimir_op/imprimir_op";
+import { NovaOp } from "@/pages/pcp/nova_op/nova_op";
+import { OcPagina } from "@/pages/pcp/oc/oc";
+import { OpPagina } from "@/pages/pcp/op/op";
+import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
+import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
 import { Pcp } from "@/pages/pcp/pcp";
+import { TvKanban } from "@/pages/tv/kanban/kanban";
 
 /** Página de um módulo: só abre para quem tem "visualizar" nele (a chave é a mesma do menu e do backend). */
 function modulo(chave: string, caminho: string, elemento: ReactNode, filhas?: RouteObject[]): RouteObject {
@@ -60,16 +71,30 @@ export const rotas = createBrowserRouter([
   {
     element: <RotaProtegida />,
     children: [
+      // TVs: tela cheia, sem o menu do HUB.
+      modulo("pcp", "tv/kanban", <TvKanban />),
       {
         element: <Layout />,
         children: [
           { index: true, element: <Home /> },
-          modulo("pcp", "pcp", <Pcp />),
+          modulo("pcp", "pcp", <Pcp />, [
+            { index: true, element: <Navigate to="ocs" replace /> },
+            { path: "ocs", element: <OrdensCorte /> },
+            { path: "ops", element: <OrdensProducao /> },
+            { path: "estoque", element: <EstoquePcp /> },
+          ]),
+          modulo("pcp", "pcp/ops/nova", <NovaOp />),
+          modulo("pcp", "pcp/ops/:id", <OpPagina />),
+          modulo("pcp", "pcp/ops/:id/imprimir", <ImprimirOp />),
+          modulo("pcp", "pcp/ocs/:id", <OcPagina />),
+          modulo("pcp", "pcp/ocs/:id/imprimir", <ImprimirOc />),
+          modulo("pcp", "pcp/ocs/:id/etiquetas", <EtiquetasOc />),
           modulo("cadastros", "cadastros", <Cadastros />, [
             { index: true, element: <Navigate to="setores" replace /> },
             { path: "setores", element: <Setores /> },
             { path: "maquinas", element: <Maquinas /> },
             { path: "estacoes", element: <Estacoes /> },
+            { path: "horarios", element: <Horarios /> },
             { path: "caixas", element: <Caixas /> },
             { path: "grupos-sap", element: <GruposSap /> },
             { path: "produtos", element: <Produtos /> },

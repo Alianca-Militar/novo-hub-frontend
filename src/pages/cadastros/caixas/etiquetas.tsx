@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-import { CodigoBarras } from "./code128";
+import { CodigoBarras } from "@/components/codigo_barras/codigo_barras";
 
 import "./etiquetas.css";
 

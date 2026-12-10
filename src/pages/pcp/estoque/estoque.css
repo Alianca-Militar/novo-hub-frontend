@@ -1,0 +1,58 @@
+.pagina-estoque-pcp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+
+  .ajuda {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-3);
+  }
+
+  h2 {
+    margin: 0 0 var(--espaco-3);
+    font-size: 18px;
+
+    span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .topo h2 {
+    margin: 0;
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-3);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  .codigo {
+    font-weight: 600;
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
