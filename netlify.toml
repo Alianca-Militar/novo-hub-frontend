@@ -7,7 +7,7 @@
 [build.environment]
   NODE_VERSION = "22"
   # A API fica na VPS. Não é segredo: o endereço vai dentro do JavaScript publicado de qualquer jeito.
-  VITE_API_URL = "https://api.aliancamilitar.com.br/api"
+  VITE_API_URL = "https://apihub.meialuadbarreto.com.br/api"
 
 # Rotas do React (ex.: /pcp/ops/12): qualquer caminho que não é arquivo abre o index.html.
 [[redirects]]
