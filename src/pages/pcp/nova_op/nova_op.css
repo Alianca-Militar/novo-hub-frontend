@@ -72,9 +72,23 @@
       }
 
       .na-op {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaco-1);
+        padding: var(--espaco-1) var(--espaco-2);
+        border: none;
+        border-radius: var(--raio);
+        background: none;
+        font: inherit;
         font-size: 13px;
         font-weight: 600;
         color: var(--cor-sucesso);
+        cursor: pointer;
+
+        &:hover {
+          background: var(--cor-fundo);
+          text-decoration: line-through;
+        }
       }
     }
   }

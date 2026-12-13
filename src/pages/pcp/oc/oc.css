@@ -70,6 +70,21 @@
     dd {
       margin: 2px 0 0;
       overflow-wrap: anywhere;
+      white-space: pre-line; /* várias referências: uma por linha */
+    }
+  }
+
+  .grade-da-referencia + .grade-da-referencia {
+    margin-top: var(--espaco-4);
+  }
+
+  .grade-da-referencia h3 {
+    margin: 0 0 var(--espaco-2);
+    font-size: 15px;
+
+    span {
+      font-weight: 400;
+      color: var(--cor-texto-suave);
     }
   }
 
@@ -114,6 +129,12 @@
 
     strong {
       color: var(--cor-texto);
+    }
+
+    .partes-referencia,
+    .sem-partes {
+      display: block;
+      margin-top: 2px;
     }
 
     .sem-partes {

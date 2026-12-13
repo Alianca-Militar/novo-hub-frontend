@@ -95,58 +95,6 @@
     margin-top: var(--espaco-3);
   }
 
-  .itens-producao {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espaco-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--espaco-3);
-      padding: var(--espaco-3) var(--espaco-4);
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio);
-    }
-
-    .item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-
-      small,
-      span {
-        color: var(--cor-texto-suave);
-      }
-
-      b {
-        color: var(--cor-texto);
-      }
-    }
-
-    .acoes-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--espaco-2);
-
-      input {
-        width: 80px;
-        padding: var(--espaco-1) var(--espaco-2);
-        border: 1px solid var(--cor-marca-200);
-        border-radius: var(--raio);
-        font: inherit;
-        text-align: right;
-      }
-    }
-  }
-
   .embalagem p {
     margin: var(--espaco-3) 0 0;
   }

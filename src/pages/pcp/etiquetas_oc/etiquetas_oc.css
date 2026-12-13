@@ -73,6 +73,14 @@
       background: var(--cor-sucesso-fundo);
     }
 
+    .reimprimir {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-1);
+      align-self: flex-start;
+      font-size: 12px;
+    }
+
     .selo {
       display: flex;
       align-items: center;
@@ -92,7 +100,7 @@
   box-sizing: border-box;
   width: var(--etiqueta-parte-largura);
   height: var(--etiqueta-parte-altura);
-  padding: 1.5mm 2mm;
+  padding: 1.2mm 1.5mm;
   overflow: hidden;
   color: #000;
   background: #fff;
@@ -123,13 +131,14 @@
   .barras {
     display: flex;
     justify-content: center;
-    height: 9mm;
+    height: 11mm;
     margin-top: auto;
 
-    /* 0,25 mm por barra = 2 pontos na Zebra de 203 dpi (lê bem em qualquer leitor). */
+    /* 0,375 mm por barra = 3 pontos na Zebra de 203 dpi. Código de 12 dígitos: 121 módulos com as
+       zonas de silêncio = 45,4 mm, cabe nos 47 mm úteis da etiqueta de 50 mm. */
     svg {
       display: block;
-      width: calc(var(--modulos) * 0.25mm);
+      width: calc(var(--modulos) * 0.375mm);
       height: 100%;
     }
   }
@@ -147,10 +156,16 @@
 }
 
 /*
- * PROVISÓRIO (para teste): etiquetas em folha A4, 3 colunas × 8 linhas, com linha de corte.
- * Na Zebra, volta para uma etiqueta por página (@page com o tamanho da etiqueta e break-after: page).
+ * Impressão pela janela do navegador (modos "navegador" e "a4"; o modo "zebra" manda ZPL e não passa por aqui).
+ * navegador: uma etiqueta por página de 50 × 30 mm, para o driver ZDesigner da Zebra.
+ * a4: folha A4 com 3 colunas × 8 linhas e linha de corte, para testar em impressora comum.
  */
-@page etiqueta-parte {
+@page etiqueta-parte-zebra {
+  size: 50mm 30mm;
+  margin: 0;
+}
+
+@page etiqueta-parte-a4 {
   size: A4 portrait;
   margin: 8mm;
 }
@@ -160,13 +175,23 @@
     display: none !important;
   }
 
-  .impressao-etiquetas-partes {
+  .impressao-etiquetas-partes.modo-navegador {
+    display: block;
+
+    .etiqueta-parte {
+      page: etiqueta-parte-zebra;
+      break-after: page;
+    }
+  }
+
+  .impressao-etiquetas-partes.modo-a4,
+  .impressao-etiquetas-partes.modo-zebra {
     display: grid;
     grid-template-columns: repeat(3, var(--etiqueta-parte-largura));
     grid-auto-rows: var(--etiqueta-parte-altura);
     gap: 3mm 4mm;
     justify-content: center;
-    page: etiqueta-parte;
+    page: etiqueta-parte-a4;
 
     .etiqueta-parte {
       outline: 0.2mm dashed #999;

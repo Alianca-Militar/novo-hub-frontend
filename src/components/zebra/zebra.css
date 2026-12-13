@@ -1,0 +1,125 @@
+/* Janela "Configurar impressora". */
+.modos-impressao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--espaco-1);
+    font-weight: 600;
+  }
+
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.escolhido {
+      border-color: var(--cor-marca-500);
+      background: var(--cor-marca-50);
+    }
+
+    span {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    small {
+      color: var(--cor-texto-suave);
+    }
+  }
+}
+
+.linha-impressora {
+  display: flex;
+  gap: var(--espaco-2);
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+  }
+}
+
+.ajustes-zebra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--espaco-2);
+}
+
+.aviso-zebra {
+  margin: 0;
+  color: var(--cor-sucesso);
+}
+
+.ajuda-zebra {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+}
+
+.bobina-zebra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+
+  legend {
+    padding: 0 var(--espaco-1);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.girar-zebra {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  cursor: pointer;
+}
+
+.tipos-etiqueta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+
+  button {
+    padding: var(--espaco-1) var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: 99px;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--cor-marca-500);
+      background: var(--cor-marca-50);
+      font-weight: 600;
+    }
+  }
+}
+
+.testes-zebra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}

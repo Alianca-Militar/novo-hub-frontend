@@ -12,8 +12,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Em dev, /api vai para o Django: o navegador vê tudo na mesma origem (sem CORS).
+    // changeOrigin: o Django recebe o Host 127.0.0.1 mesmo quando o front é aberto pelo IP da rede (dev:rede).
     proxy: {
-      "/api": "http://127.0.0.1:8000",
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true },
     },
   },
 });

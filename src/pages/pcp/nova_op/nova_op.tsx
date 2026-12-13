@@ -1,5 +1,5 @@
 import { mensagemDeErro } from "@/shared";
-import { ArrowLeft, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -19,14 +19,13 @@ import "./nova_op.css";
 /** Item escolhido para a OP, com a OC de onde veio. */
 interface ItemDaOp extends ItemDisponivel {
   oc: string;
-  referencia: number;
 }
 
 const rotulo = (item: ItemDisponivel) => [item.cor, item.tamanho].filter(Boolean).join(" ");
 
 /**
- * PCP → Nova OP: lista as OCs conferidas com os itens disponíveis. "+ Adicionar" põe o item na OP e abre
- * a janela da OP (destino, observações, Gerar OP). Só junta itens da mesma referência.
+ * PCP → Nova OP: lista as OCs conferidas com os itens disponíveis. "+ Adicionar" põe o item (tamanho) na
+ * OP em montagem; "Gerar OP" na barra abre a janela (destino, observações). Só junta itens da mesma referência.
  */
 export function NovaOp() {
   const navegar = useNavigate();
@@ -42,9 +41,9 @@ export function NovaOp() {
   const total = itens.reduce((soma, i) => soma + i.cortada, 0);
 
   function adicionar(oc: OcDisponivel, item: ItemDisponivel) {
-    setItens((atual) => [...atual, { ...item, oc: oc.codigo, referencia: oc.referencia }]);
+    // Não abre a janela: dá para ir adicionando os outros tamanhos da mesma referência.
+    setItens((atual) => [...atual, { ...item, oc: oc.codigo }]);
     gerar.reset();
-    setJanelaAberta(true);
   }
 
   function remover(id: number) {
@@ -90,15 +89,18 @@ export function NovaOp() {
       )}
       {ocs && ocs.length > 0 && (
         <p className="ajuda">
-          Clique em <strong>+ Adicionar</strong> nos itens conferidos. Itens da mesma referência podem ir
-          juntos na mesma OP, mesmo de OCs diferentes.
+          Clique em <strong>+ Adicionar</strong> em cada tamanho que vai na OP (todos da mesma referência,
+          mesmo de OCs diferentes) e depois em <strong>Gerar OP</strong>, na barra embaixo.
         </p>
       )}
 
       <div className="ocs">
         {ocs?.map((oc) => {
           const aberta = !fechadas.has(oc.id);
-          const outraReferencia = referenciaDaOp !== null && referenciaDaOp !== oc.referencia;
+          // OC sem nenhum item da referência da OP em montagem fica apagada.
+          const outraReferencia =
+            referenciaDaOp !== null && !oc.itens.some((i) => i.referencia === referenciaDaOp);
+          const varias = new Set(oc.itens.map((i) => i.referencia)).size > 1;
           return (
             <section key={oc.id} className={`cartao oc${outraReferencia ? " outra-referencia" : ""}`}>
               <button
@@ -120,22 +122,32 @@ export function NovaOp() {
                 <ul>
                   {oc.itens.map((item) => {
                     const naOp = itens.some((i) => i.id === item.id);
+                    const bloqueado = referenciaDaOp !== null && item.referencia !== referenciaDaOp;
                     return (
                       <li key={item.id}>
                         <div>
                           <strong>{item.codigo}</strong>
+                          {varias && <small>{item.referencia_codigo}</small>}
                           <span>{item.descricao}</span>
                           <small>{rotulo(item)}</small>
                         </div>
                         <b className="quantidade">{item.cortada} un</b>
                         {naOp ? (
-                          <span className="na-op">Na OP</span>
+                          <button
+                            type="button"
+                            className="na-op"
+                            title="Tirar da OP"
+                            onClick={() => remover(item.id)}
+                          >
+                            <Check size={14} />
+                            Na OP
+                          </button>
                         ) : (
                           <button
                             type="button"
                             className="botao botao-secundario botao-pequeno"
-                            disabled={outraReferencia}
-                            title={outraReferencia ? "A OP já tem itens de outra referência" : undefined}
+                            disabled={bloqueado}
+                            title={bloqueado ? "A OP já tem itens de outra referência" : undefined}
                             onClick={() => adicionar(oc, item)}
                           >
                             <Plus size={14} />
@@ -158,7 +170,7 @@ export function NovaOp() {
             OP em montagem: <strong>{itens.length} item(ns)</strong> · {total} peças
           </span>
           <button className="botao botao-primario" onClick={() => setJanelaAberta(true)}>
-            Ver OP
+            Gerar OP
           </button>
         </div>
       )}

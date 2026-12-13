@@ -115,17 +115,6 @@
     }
   }
 
-  .referencia-escolhida {
-    display: flex;
-    align-items: baseline;
-    gap: var(--espaco-2);
-
-    span {
-      flex: 1;
-      color: var(--cor-texto-suave);
-    }
-  }
-
   .grade-rolagem {
     overflow-x: auto;
   }
@@ -158,5 +147,94 @@
   .opcional {
     font-weight: 400;
     color: var(--cor-texto-suave);
+  }
+}
+
+/* Nova OC: referências marcadas e uma grade por referência. */
+.janela-formulario {
+  .referencias-escolhidas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-1);
+      padding: 2px var(--espaco-1) 2px var(--espaco-2);
+      border: 1px solid var(--cor-marca-300);
+      border-radius: var(--raio);
+      background: var(--cor-marca-50);
+      font-size: 13px;
+    }
+  }
+
+  .lista-ref-oc button {
+    align-items: center;
+
+    .marca {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 4px;
+      background: var(--cor-superficie);
+      color: var(--cor-superficie);
+    }
+
+    &.marcada {
+      background: var(--cor-marca-50);
+
+      .marca {
+        border-color: var(--cor-marca-700);
+        background: var(--cor-marca-700);
+      }
+    }
+  }
+
+  .topo-grades {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    color: var(--cor-texto-suave);
+
+    .botao-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-1);
+    }
+  }
+
+  .grade-referencia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding-top: var(--espaco-3);
+    border-top: 1px solid var(--cor-borda);
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: var(--espaco-2);
+
+      span {
+        flex: 1;
+        min-width: 0;
+        color: var(--cor-texto-suave);
+      }
+
+      b {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+    }
   }
 }

@@ -1,13 +1,17 @@
 import { ErroApi, mensagemDeErro } from "@/shared";
-import { ArrowLeft, Pencil, Printer, X } from "lucide-react";
+import { ArrowLeft, Barcode, Pencil, Printer, Settings, Tag, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
 import { Confirmacao } from "@/components/confirmacao/confirmacao";
 import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
+import { ConfigurarImpressora } from "@/components/zebra/configurar_impressora";
+import { imprimirZpl, lerConfig, parametrosZpl, type TipoEtiqueta } from "@/components/zebra/zebra";
 
 import {
+  buscarZplEans,
+  buscarZplMae,
   CLASSE_STATUS_OP,
   dataHora,
   DESTINOS,
@@ -15,7 +19,6 @@ import {
   useEditarOp,
   useFaccionistasOp,
   useOp,
-  useRegistrarProducao,
   type ItemOp,
   type OrdemProducaoDetalhe,
 } from "../ordens_producao/ordens_producao_api";
@@ -33,6 +36,7 @@ export function OpPagina() {
   const editar = useEditarOp();
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const [editandoFaccionista, setEditandoFaccionista] = useState(false);
+  const etiquetas = useEtiquetasZebra(id);
 
   if (isPending) return <p className="carregando-tela">Carregando…</p>;
   if (error || !op) {
@@ -91,6 +95,30 @@ export function OpPagina() {
               <Printer size={14} />
               Imprimir OP
             </Link>
+            <button
+              className="botao botao-secundario botao-pequeno"
+              disabled={etiquetas.enviando !== null}
+              onClick={() => etiquetas.imprimir("mae")}
+            >
+              <Tag size={14} />
+              {etiquetas.enviando === "mae" ? "Enviando…" : "Etiqueta mãe"}
+            </button>
+            <button
+              className="botao botao-secundario botao-pequeno"
+              disabled={etiquetas.enviando !== null}
+              onClick={() => etiquetas.imprimir("ean")}
+            >
+              <Barcode size={14} />
+              {etiquetas.enviando === "ean" ? "Enviando…" : `Etiquetas EAN (${op.pecas})`}
+            </button>
+            <button
+              className="botao botao-secundario botao-pequeno"
+              title="Configurar a Zebra deste computador"
+              onClick={() => etiquetas.setConfigurando(true)}
+            >
+              <Settings size={14} />
+              Impressora
+            </button>
             {podeEditar && op.status === "gerada" && (
               <button className="botao botao-perigo botao-pequeno" onClick={() => setConfirmarCancelar(true)}>
                 <X size={14} />
@@ -99,6 +127,14 @@ export function OpPagina() {
             )}
           </div>
         </div>
+        {etiquetas.mensagem && (
+          <div
+            className={etiquetas.mensagem.erro ? "alerta-erro" : "alerta-sucesso"}
+            role={etiquetas.mensagem.erro ? "alert" : "status"}
+          >
+            {etiquetas.mensagem.texto}
+          </div>
+        )}
         <dl className="dados">
           {dados.map(([rotulo, valor]) => (
             <div key={rotulo} className={rotulo === "Observações" || rotulo === "Produto" ? "largo" : ""}>
@@ -108,8 +144,6 @@ export function OpPagina() {
           ))}
         </dl>
       </section>
-
-      <Producao op={op} podeEditar={podeEditar} />
 
       <section className="cartao bloco">
         <h2>Destino da produção</h2>
@@ -158,6 +192,14 @@ export function OpPagina() {
         </ol>
       </section>
 
+      {etiquetas.configurando && (
+        <ConfigurarImpressora
+          tipos={["mae", "parte"]}
+          aoSalvar={() => etiquetas.setConfigurando(false)}
+          aoFechar={() => etiquetas.setConfigurando(false)}
+        />
+      )}
+
       {editandoFaccionista && <JanelaFaccionista op={op} aoFechar={() => setEditandoFaccionista(false)} />}
 
       <Confirmacao
@@ -179,133 +221,55 @@ export function OpPagina() {
   );
 }
 
-/** Produção em lotes por item (só OP interna; na de outsourcing a produção vem do retorno da facção). */
-function Producao({ op, podeEditar }: { op: OrdemProducaoDetalhe; podeEditar: boolean }) {
-  const registrar = useRegistrarProducao();
-  const [lotes, setLotes] = useState<Record<number, string>>({});
-  const [encerrando, setEncerrando] = useState<ItemOp | null>(null);
-  const produzida = op.itens.reduce((soma, i) => soma + i.produzida, 0);
-  const aberta = podeEditar && (op.status === "gerada" || op.status === "em_producao");
+/**
+ * Etiquetas da OP na Zebra (ZPL pelo Browser Print): mãe (bobina própria, configuração "mae") e EAN das
+ * peças (mesma bobina das etiquetas das partes, configuração "parte").
+ */
+function useEtiquetasZebra(id: number) {
+  const [configurando, setConfigurando] = useState(false);
+  const [enviando, setEnviando] = useState<"mae" | "ean" | null>(null);
+  const [mensagem, setMensagem] = useState<{ erro: boolean; texto: string } | null>(null);
 
-  function lancar(item: ItemOp, quantidade: number, encerrar = false, aoTerminar?: () => void) {
-    registrar.mutate(
-      { id: op.id, dados: { item: item.id, quantidade, encerrar } },
-      {
-        onSuccess: () => {
-          setLotes((atual) => ({ ...atual, [item.id]: "" }));
-          aoTerminar?.();
-        },
-      },
-    );
+  async function imprimir(qual: "mae" | "ean") {
+    const tipo: TipoEtiqueta = qual === "mae" ? "mae" : "parte";
+    const config = lerConfig(tipo);
+    setMensagem(null);
+    if (config.modo !== "zebra" || !config.dispositivo) {
+      setMensagem({
+        erro: true,
+        texto:
+          "Essas etiquetas saem só pela Zebra. Em Impressora, escolha a Zebra (Browser Print) " +
+          `na aba "${qual === "mae" ? "Etiqueta mãe" : "Partes e EAN"}".`,
+      });
+      return;
+    }
+    setEnviando(qual);
+    try {
+      const parametros = parametrosZpl(config);
+      if (qual === "mae") {
+        const { zpl, quantidade } = await buscarZplMae(id, parametros);
+        await imprimirZpl(config.dispositivo, zpl);
+        setMensagem({
+          erro: false,
+          texto: `${quantidade} etiqueta(s) mãe enviada(s) para ${config.dispositivo.name}.`,
+        });
+      } else {
+        const { zpl, quantidade, sem_ean } = await buscarZplEans(id, parametros);
+        await imprimirZpl(config.dispositivo, zpl);
+        const falta = sem_ean.length ? ` Sem EAN no cadastro (não saíram): ${sem_ean.join(", ")}.` : "";
+        setMensagem({
+          erro: sem_ean.length > 0,
+          texto: `${quantidade} etiqueta(s) de EAN enviada(s) para ${config.dispositivo.name}.${falta}`,
+        });
+      }
+    } catch (e) {
+      setMensagem({ erro: true, texto: mensagemDeErro(e, "Não foi possível imprimir.") });
+    } finally {
+      setEnviando(null);
+    }
   }
 
-  return (
-    <section className="cartao bloco producao">
-      <h2>
-        Produção{" "}
-        <span>
-          Produzido {produzida} de {op.pecas}
-        </span>
-      </h2>
-
-      {op.destino === "outsourcing" ? (
-        <p className="ajuda">OP de outsourcing: a produção é registrada no retorno da facção.</p>
-      ) : (
-        <>
-          <p className="ajuda">
-            Informe quanto ficou pronto de cada item (pode ser em lotes). O produzido já fica disponível para
-            a conferência do estoque; o restante continua em produção.
-          </p>
-          <ul className="itens-producao">
-            {op.itens.map((item) => {
-              const restante = item.quantidade - item.produzida;
-              const lote = lotes[item.id] ?? "";
-              return (
-                <li key={item.id}>
-                  <div className="item">
-                    <strong>
-                      {item.codigo} {item.descricao}
-                    </strong>
-                    <small>{rotuloItem(item)}</small>
-                    <span>
-                      Produzido <b>{item.produzida}</b> de {item.quantidade}
-                      {item.encerrada
-                        ? restante > 0
-                          ? ` · encerrado com ${restante} faltando`
-                          : " · completo"
-                        : ` (${restante} em produção)`}
-                    </span>
-                  </div>
-                  {aberta && !item.encerrada && (
-                    <div className="acoes-item">
-                      <input
-                        inputMode="numeric"
-                        placeholder="qtd"
-                        aria-label={`Quantidade produzida de ${item.codigo}`}
-                        value={lote}
-                        onChange={(e) =>
-                          setLotes((atual) => ({ ...atual, [item.id]: e.target.value.replace(/\D/g, "") }))
-                        }
-                      />
-                      <button
-                        className="botao botao-secundario botao-pequeno"
-                        disabled={!Number(lote) || registrar.isPending}
-                        onClick={() => lancar(item, Number(lote))}
-                      >
-                        Registrar lote
-                      </button>
-                      <button
-                        className="botao botao-primario botao-pequeno"
-                        disabled={registrar.isPending}
-                        onClick={() => lancar(item, restante)}
-                      >
-                        Produzir tudo ({restante})
-                      </button>
-                      <button
-                        className="botao-link perigo"
-                        disabled={registrar.isPending}
-                        onClick={() => setEncerrando(item)}
-                      >
-                        Encerrar produção
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {registrar.error && !encerrando && (
-            <div className="alerta-erro" role="alert">
-              {mensagemDeErro(registrar.error)}
-            </div>
-          )}
-        </>
-      )}
-
-      <Confirmacao
-        aberta={encerrando !== null}
-        titulo="Encerrar a produção deste item?"
-        textoConfirmar="Encerrar"
-        tipo="perigo"
-        processando={registrar.isPending}
-        erro={registrar.error ? mensagemDeErro(registrar.error) : null}
-        aoConfirmar={() => encerrando && lancar(encerrando, 0, true, () => setEncerrando(null))}
-        aoCancelar={() => {
-          registrar.reset();
-          setEncerrando(null);
-        }}
-      >
-        {encerrando && (
-          <p>
-            {encerrando.codigo}: produzido {encerrando.produzida} de {encerrando.quantidade}.{" "}
-            {encerrando.quantidade - encerrando.produzida > 0 &&
-              `As ${encerrando.quantidade - encerrando.produzida} peças que faltam ficam registradas como falta. `}
-            Depois de encerrado, o item não recebe mais lotes.
-          </p>
-        )}
-      </Confirmacao>
-    </section>
-  );
+  return { configurando, setConfigurando, enviando, mensagem, imprimir };
 }
 
 function situacaoCaixa(c: OrdemProducaoDetalhe["embalagem"]["caixas"][number]) {

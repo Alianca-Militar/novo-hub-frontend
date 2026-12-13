@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api";
+import type { Zpl } from "@/components/zebra/zebra";
 import type { Pagina } from "@/pages/cadastros/produtos/produtos_api";
 
 export type StatusOp = "gerada" | "em_producao" | "produzida" | "finalizada" | "cancelada";
@@ -114,7 +115,7 @@ export interface OrdemProducaoDetalhe extends OrdemProducao {
 export interface OcDisponivel {
   id: number;
   codigo: string;
-  referencia: number;
+  /** Referências da OC ("10000 + 20000"); cada item diz a sua. */
   referencia_codigo: string;
   referencia_descricao: string;
   conferida_em: string;
@@ -123,6 +124,8 @@ export interface OcDisponivel {
 
 export interface ItemDisponivel {
   id: number;
+  referencia: number;
+  referencia_codigo: string;
   codigo: string;
   descricao: string;
   cor: string | null;
@@ -198,8 +201,16 @@ function useAcaoOp<T>(caminho: string) {
 
 export const useEditarOp = () =>
   useAcaoOp<{ destino?: DestinoOp; faccionista?: number | null; observacoes?: string }>("editar");
-export const useRegistrarProducao = () =>
-  useAcaoOp<{ item: number; quantidade: number; encerrar: boolean }>("producao");
+
+/** Etiquetas mãe da OP em ZPL (uma por parte de cada SKU); `parametros`: ajustes da impressora. */
+export function buscarZplMae(id: number, parametros: string) {
+  return api.get<Zpl>(`/producao/ops/${id}/etiquetas-mae-zpl/?${parametros}`);
+}
+
+/** Etiquetas de EAN da OP em ZPL (uma por peça); `sem_ean`: SKUs sem EAN no cadastro (ficam de fora). */
+export function buscarZplEans(id: number, parametros: string) {
+  return api.get<Zpl & { sem_ean: string[] }>(`/producao/ops/${id}/eans-zpl/?${parametros}`);
+}
 
 export function useCancelarOp() {
   const queryClient = useQueryClient();

@@ -1,0 +1,22 @@
+# Publicação do front web no Netlify (site ligado ao repositório novo-hub-frontend, branch main).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # A API fica na VPS. Não é segredo: o endereço vai dentro do JavaScript publicado de qualquer jeito.
+  VITE_API_URL = "https://api.aliancamilitar.com.br/api"
+
+# Rotas do React (ex.: /pcp/ops/12): qualquer caminho que não é arquivo abre o index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Arquivos com hash no nome (gerados pelo Vite): cache longo. O index.html continua sem cache.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

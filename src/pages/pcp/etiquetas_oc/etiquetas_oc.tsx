@@ -1,22 +1,59 @@
 import { mensagemDeErro } from "@/shared";
-import { ArrowLeft, Check, Printer } from "lucide-react";
+import { ArrowLeft, Check, Printer, Settings } from "lucide-react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router";
 
 import { CodigoBarras } from "@/components/codigo_barras/codigo_barras";
+import { ConfigurarImpressora } from "@/components/zebra/configurar_impressora";
+import { imprimirZpl, lerConfig, parametrosZpl } from "@/components/zebra/zebra";
 
-import { dataHora, useEtiquetasOc, useOc, type EtiquetaParte } from "../ordens_corte/ordens_corte_api";
+import {
+  buscarZplOc,
+  dataHora,
+  useEtiquetasOc,
+  useOc,
+  type EtiquetaParte,
+} from "../ordens_corte/ordens_corte_api";
 
 import "./etiquetas_oc.css";
 
 /**
  * PCP → OC → Etiquetas das partes: uma por SKU × pacote × parte, geradas na conferência. O corte bipa todas
- * para fechar a OC. Na tela, mostra quais já foram bipadas; na impressão, uma etiqueta por página (Zebra).
+ * para fechar a OC. Na tela, mostra quais já foram bipadas. Imprime na Zebra (ZPL pelo Browser Print), pelo
+ * driver do Windows (uma por página) ou em folha A4, conforme a configuração deste computador.
  */
 export function EtiquetasOc() {
   const id = Number(useParams().id);
   const { data: oc } = useOc(id);
   const { data: etiquetas, isPending, error } = useEtiquetasOc(id);
+  const [config, setConfig] = useState(() => lerConfig("parte"));
+  const [configurando, setConfigurando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [mensagem, setMensagem] = useState<{ erro: boolean; texto: string } | null>(null);
+
+  /** Zebra: busca o ZPL (todas ou só `ids`) e manda pelo Browser Print. Outros modos: janela de impressão. */
+  async function imprimir(ids?: number[]) {
+    if (config.modo !== "zebra") {
+      window.print();
+      return;
+    }
+    setMensagem(null);
+    setEnviando(true);
+    try {
+      const extra: Record<string, string> = ids ? { ids: ids.join(",") } : {};
+      const { zpl, quantidade } = await buscarZplOc(id, parametrosZpl(config, extra));
+      await imprimirZpl(config.dispositivo, zpl);
+      setMensagem({
+        erro: false,
+        texto: `${quantidade} etiqueta(s) enviada(s) para ${config.dispositivo?.name}.`,
+      });
+    } catch (e) {
+      setMensagem({ erro: true, texto: mensagemDeErro(e, "Não foi possível imprimir.") });
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   if (isPending) return <p className="carregando-tela">Carregando…</p>;
   if (error || !etiquetas) {
@@ -47,11 +84,36 @@ export function EtiquetasOc() {
         <span className="contagem">
           {etiquetas.length} etiqueta(s) · {bipadas} bipada(s)
         </span>
-        <button className="botao botao-primario" disabled={!etiquetas.length} onClick={() => window.print()}>
+        <button className="botao botao-secundario" onClick={() => setConfigurando(true)}>
+          <Settings size={16} />
+          Configurar impressora
+        </button>
+        <button
+          className="botao botao-primario"
+          disabled={!etiquetas.length || enviando}
+          onClick={() => imprimir()}
+        >
           <Printer size={16} />
-          Imprimir
+          {enviando ? "Enviando…" : `Imprimir${config.modo === "zebra" ? " na Zebra" : ""}`}
         </button>
       </div>
+      {mensagem && (
+        <div
+          className={mensagem.erro ? "alerta-erro" : "alerta-sucesso"}
+          role={mensagem.erro ? "alert" : "status"}
+        >
+          {mensagem.texto}
+        </div>
+      )}
+      {configurando && (
+        <ConfigurarImpressora
+          aoSalvar={(configs) => {
+            if (configs.parte) setConfig(configs.parte);
+            setConfigurando(false);
+          }}
+          aoFechar={() => setConfigurando(false)}
+        />
+      )}
 
       <h1>Etiquetas das partes {codigoOc && `— ${codigoOc}`}</h1>
 
@@ -73,6 +135,16 @@ export function EtiquetasOc() {
               {grupo.map((etiqueta) => (
                 <div key={etiqueta.id} className={`previa${etiqueta.bipada_em ? " bipada" : ""}`}>
                   <Etiqueta etiqueta={etiqueta} codigoOc={codigoOc} />
+                  {config.modo === "zebra" && (
+                    <button
+                      className="botao-link reimprimir"
+                      disabled={enviando}
+                      onClick={() => imprimir([etiqueta.id])}
+                    >
+                      <Printer size={13} />
+                      Reimprimir
+                    </button>
+                  )}
                   {etiqueta.bipada_em && (
                     <p className="selo">
                       <Check size={14} />
@@ -87,7 +159,7 @@ export function EtiquetasOc() {
       })}
 
       {createPortal(
-        <div className="impressao-etiquetas-partes" aria-hidden>
+        <div className={`impressao-etiquetas-partes modo-${config.modo}`} aria-hidden>
           {etiquetas.map((etiqueta) => (
             <Etiqueta key={etiqueta.id} etiqueta={etiqueta} codigoOc={codigoOc} />
           ))}

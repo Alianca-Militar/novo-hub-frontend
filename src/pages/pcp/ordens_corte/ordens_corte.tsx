@@ -1,5 +1,5 @@
 import { mensagemDeErro } from "@/shared";
-import { Plus } from "lucide-react";
+import { ArrowLeft, Check, Plus, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -158,126 +158,145 @@ function montarGrade(linhas: LinhaGrade[]) {
   return { cores, tamanhos, celula };
 }
 
+interface ReferenciaEscolhida {
+  id: number;
+  codigo: string;
+  descricao: string;
+}
+
+/** Quantidades digitadas, por "referência:produto" (ao tirar uma referência, as dela saem junto). */
+type Quantidades = Record<string, string>;
+
+const chave = (referencia: number, produto: number) => `${referencia}:${produto}`;
+
+/**
+ * Nova OC em dois passos: escolher uma ou mais referências (clicar marca/desmarca, não avança) e depois
+ * preencher a grade de cada uma. Tudo vira uma OC só.
+ */
 function JanelaNovaOc({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (id: number) => void }) {
   const [busca, setBusca] = useState("");
   const buscaAdiada = useDeferredValue(busca);
   const { data: referencias, isPending, isFetching } = useReferenciasOc(buscaAdiada);
-  const [referencia, setReferencia] = useState<number | null>(null);
-  const { data: linhas, isPending: carregandoGrade } = useGrade(referencia);
-  const [quantidades, setQuantidades] = useState<Record<number, string>>({});
+  const [escolhidas, setEscolhidas] = useState<ReferenciaEscolhida[]>([]);
+  const [etapa, setEtapa] = useState<"referencias" | "grades">("referencias");
+  const [quantidades, setQuantidades] = useState<Quantidades>({});
   const [observacoes, setObservacoes] = useState("");
   const criar = useCriarOc();
   const [aviso, setAviso] = useState<string | null>(null);
 
-  const grade = useMemo(() => montarGrade(linhas ?? []), [linhas]);
-  const total = Object.values(quantidades).reduce((soma, v) => soma + (Number(v) || 0), 0);
+  const ids = new Set(escolhidas.map((r) => r.id));
+  const daOc = Object.entries(quantidades).filter(
+    ([k, v]) => ids.has(Number(k.split(":")[0])) && Number(v) > 0,
+  );
+  const total = daOc.reduce((soma, [, v]) => soma + Number(v), 0);
   const erro = criar.error ? mensagemDeErro(criar.error) : aviso;
 
-  function salvar() {
-    if (referencia === null) return setAviso("Escolha a referência.");
-    if (total === 0) return setAviso("Informe a quantidade de pelo menos um tamanho.");
-    const itens = Object.fromEntries(
-      Object.entries(quantidades)
-        .map(([pk, v]) => [Number(pk), Number(v) || 0])
-        .filter(([, qtd]) => qtd > 0),
+  function alternar(r: ReferenciaEscolhida) {
+    setAviso(null);
+    setEscolhidas((atual) =>
+      atual.some((e) => e.id === r.id) ? atual.filter((e) => e.id !== r.id) : [...atual, r],
     );
-    criar.mutate({ referencia, itens, observacoes }, { onSuccess: (oc) => aoCriar(oc.id) });
   }
 
+  function salvar() {
+    if (etapa === "referencias") {
+      if (escolhidas.length === 0) return setAviso("Escolha pelo menos uma referência.");
+      setAviso(null);
+      return setEtapa("grades");
+    }
+    if (total === 0) return setAviso("Informe a quantidade de pelo menos um tamanho.");
+    const itens = Object.fromEntries(daOc.map(([k, v]) => [Number(k.split(":")[1]), Number(v)]));
+    criar.mutate({ itens, observacoes }, { onSuccess: (oc) => aoCriar(oc.id) });
+  }
+
+  const n = escolhidas.length;
   return (
     <JanelaFormulario
       aberta
       titulo="Nova ordem de corte"
-      textoSalvar={total ? `Criar OC (${total} peças)` : "Criar OC"}
+      textoSalvar={
+        etapa === "referencias"
+          ? n
+            ? `Continuar com ${n} referência${n > 1 ? "s" : ""}`
+            : "Continuar"
+          : total
+            ? `Criar OC (${total} peças)`
+            : "Criar OC"
+      }
       processando={criar.isPending}
       erro={erro}
       aoFechar={aoFechar}
       aoSalvar={salvar}
     >
-      {referencia === null ? (
+      {etapa === "referencias" ? (
         <>
           <p className="ajuda-janela">
-            Escolha a referência. Só aparecem as que têm SKUs vinculados na grade.
+            Marque uma ou mais referências: todas vão na mesma OC. Só aparecem as que têm SKUs vinculados na
+            grade.
           </p>
+          {n > 0 && (
+            <ul className="referencias-escolhidas" aria-label="Referências escolhidas">
+              {escolhidas.map((r) => (
+                <li key={r.id}>
+                  <strong>{r.codigo}</strong>
+                  <button
+                    type="button"
+                    className="botao-link"
+                    aria-label={`Tirar ${r.codigo}`}
+                    onClick={() => alternar(r)}
+                  >
+                    <X size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <Busca valor={busca} aoMudar={setBusca} placeholder="Buscar por código ou nome" />
           <div className={`lista-ref-oc${isFetching ? " atualizando" : ""}`}>
             {isPending && <p className="vazio">Carregando…</p>}
             {referencias?.length === 0 && <p className="vazio">Nenhuma referência encontrada.</p>}
-            {referencias?.map((r) => (
-              <button
-                type="button"
-                key={r.id}
-                onClick={() => {
-                  setReferencia(r.id);
-                  setAviso(null);
-                }}
-              >
-                <strong>{r.codigo}</strong>
-                <span>{r.descricao}</span>
-              </button>
-            ))}
+            {referencias?.map((r) => {
+              const marcada = ids.has(r.id);
+              return (
+                <button
+                  type="button"
+                  key={r.id}
+                  className={marcada ? "marcada" : ""}
+                  aria-pressed={marcada}
+                  onClick={() => alternar(r)}
+                >
+                  <span className="marca" aria-hidden>
+                    {marcada && <Check size={14} />}
+                  </span>
+                  <strong>{r.codigo}</strong>
+                  <span>{r.descricao}</span>
+                </button>
+              );
+            })}
           </div>
         </>
       ) : (
         <>
-          <div className="referencia-escolhida">
-            <strong>{referencias?.find((r) => r.id === referencia)?.codigo}</strong>
-            <span>{referencias?.find((r) => r.id === referencia)?.descricao}</span>
-            <button
-              type="button"
-              className="botao-link"
-              onClick={() => {
-                setReferencia(null);
-                setQuantidades({});
-              }}
-            >
-              Trocar
+          <div className="topo-grades">
+            <span>
+              {n} referência{n > 1 ? "s" : ""} nesta OC
+            </span>
+            <button type="button" className="botao-link" onClick={() => setEtapa("referencias")}>
+              <ArrowLeft size={14} />
+              Alterar referências
             </button>
           </div>
-          {carregandoGrade ? (
-            <p className="vazio">Carregando a grade…</p>
-          ) : (
-            <div className="grade-rolagem">
-              <table className="grade-oc">
-                <thead>
-                  <tr>
-                    <th>Cor</th>
-                    {grade.tamanhos.map((t) => (
-                      <th key={t}>{t || "—"}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {grade.cores.map((cor) => (
-                    <tr key={cor}>
-                      <th>{cor || "—"}</th>
-                      {grade.tamanhos.map((tam) => {
-                        const sku = grade.celula.get(`${cor}|${tam}`);
-                        return (
-                          <td key={tam}>
-                            {sku && (
-                              <input
-                                inputMode="numeric"
-                                aria-label={`${cor} ${tam}`}
-                                title={sku.codigo}
-                                value={quantidades[sku.produto] ?? ""}
-                                onChange={(e) =>
-                                  setQuantidades((atual) => ({
-                                    ...atual,
-                                    [sku.produto]: e.target.value.replace(/\D/g, ""),
-                                  }))
-                                }
-                              />
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {escolhidas.map((r) => (
+            <GradeReferencia
+              key={r.id}
+              referencia={r}
+              quantidades={quantidades}
+              aoMudar={(produto, valor) => {
+                setAviso(null);
+                setQuantidades((atual) => ({ ...atual, [chave(r.id, produto)]: valor }));
+              }}
+            />
+          ))}
           <div className="campo">
             <label htmlFor="oc-observacoes">
               Observações <span className="opcional">(opcional)</span>
@@ -292,5 +311,72 @@ function JanelaNovaOc({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (i
         </>
       )}
     </JanelaFormulario>
+  );
+}
+
+/** Grade cor × tamanho de uma referência da OC nova. */
+function GradeReferencia({
+  referencia,
+  quantidades,
+  aoMudar,
+}: {
+  referencia: ReferenciaEscolhida;
+  quantidades: Quantidades;
+  aoMudar: (produto: number, valor: string) => void;
+}) {
+  const { data: linhas, isPending } = useGrade(referencia.id);
+  const grade = useMemo(() => montarGrade(linhas ?? []), [linhas]);
+  const subtotal = (linhas ?? []).reduce(
+    (soma, l) => soma + (Number(quantidades[chave(referencia.id, l.produto)]) || 0),
+    0,
+  );
+
+  return (
+    <section className="grade-referencia">
+      <header>
+        <strong>{referencia.codigo}</strong>
+        <span>{referencia.descricao}</span>
+        {subtotal > 0 && <b>{subtotal} pç</b>}
+      </header>
+      {isPending ? (
+        <p className="vazio">Carregando a grade…</p>
+      ) : (
+        <div className="grade-rolagem">
+          <table className="grade-oc">
+            <thead>
+              <tr>
+                <th>Cor</th>
+                {grade.tamanhos.map((t) => (
+                  <th key={t}>{t || "—"}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {grade.cores.map((cor) => (
+                <tr key={cor}>
+                  <th>{cor || "—"}</th>
+                  {grade.tamanhos.map((tam) => {
+                    const sku = grade.celula.get(`${cor}|${tam}`);
+                    return (
+                      <td key={tam}>
+                        {sku && (
+                          <input
+                            inputMode="numeric"
+                            aria-label={`${referencia.codigo} ${cor} ${tam}`}
+                            title={sku.codigo}
+                            value={quantidades[chave(referencia.id, sku.produto)] ?? ""}
+                            onChange={(e) => aoMudar(sku.produto, e.target.value.replace(/\D/g, ""))}
+                          />
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

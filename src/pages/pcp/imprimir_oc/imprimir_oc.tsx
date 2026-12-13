@@ -54,15 +54,19 @@ export function ImprimirOc() {
 function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
   const quem = (em: string | null, por: string | null) => (em ? `${dataHora(em)} · ${por ?? "—"}` : "—");
   const cortada = oc.itens.reduce((soma, i) => soma + i.cortada, 0);
+  const varias = oc.referencias.length > 1;
+  const comPartes = oc.referencias.filter((r) => r.partes.length > 0);
 
   return (
     <article className="folha-oc">
       <header>
         <div>
           <h1>Ordem de Corte</h1>
-          <p className="referencia">
-            {oc.referencia_codigo} · {oc.referencia_descricao}
-          </p>
+          {oc.referencias.map((r) => (
+            <p key={r.id} className="referencia">
+              {r.codigo} · {r.descricao}
+            </p>
+          ))}
         </div>
         <div className="codigo-oc">
           <div className="barras">
@@ -99,6 +103,7 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
         <thead>
           <tr>
             <th>#</th>
+            {varias && <th>Ref.</th>}
             <th>Código</th>
             <th>Descrição</th>
             <th>Cor</th>
@@ -113,6 +118,7 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
           {oc.itens.map((item, i) => (
             <tr key={item.id}>
               <td>{i + 1}</td>
+              {varias && <td>{item.referencia_codigo}</td>}
               <td>{item.codigo}</td>
               <td>{item.descricao}</td>
               <td>{item.cor ?? "—"}</td>
@@ -126,7 +132,7 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={5}>Total</td>
+            <td colSpan={varias ? 6 : 5}>Total</td>
             <td className="numero">{oc.pecas}</td>
             <td className="numero">{cortada || ""}</td>
             <td colSpan={2} />
@@ -134,11 +140,12 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
         </tfoot>
       </table>
 
-      {oc.partes.length > 0 && (
-        <p className="partes">
-          Partes do corte: {oc.partes.map((p) => `${p.nome} ×${p.quantidade}`).join(" · ")}
+      {comPartes.map((r) => (
+        <p key={r.id} className="partes">
+          Partes do corte{varias && ` (${r.codigo})`}:{" "}
+          {r.partes.map((p) => `${p.nome} ×${p.quantidade}`).join(" · ")}
         </p>
-      )}
+      ))}
     </article>
   );
 }

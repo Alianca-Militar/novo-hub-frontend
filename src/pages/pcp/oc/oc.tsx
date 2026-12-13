@@ -43,7 +43,10 @@ export function OcPagina() {
   const cortada = oc.itens.reduce((soma, item) => soma + item.cortada, 0);
   const quem = (em: string | null, por: string | null) => (em ? `${dataHora(em)} por ${por ?? "—"}` : "");
   const dados: [string, string][] = [
-    ["Referência", `${oc.referencia_codigo} · ${oc.referencia_descricao}`],
+    [
+      oc.referencias.length > 1 ? "Referências" : "Referência",
+      oc.referencias.map((r) => `${r.codigo} · ${r.descricao}`).join("\n"),
+    ],
     ["Peças pedidas", String(oc.pecas)],
     ["Peças cortadas", cortada ? String(cortada) : ""],
     ["Criada", quem(oc.criada_em, oc.criada_por)],
@@ -92,7 +95,7 @@ export function OcPagina() {
 
         <dl className="dados">
           {dados.map(([rotulo, valor]) => (
-            <div key={rotulo} className={rotulo === "Observações" ? "largo" : ""}>
+            <div key={rotulo} className={rotulo === "Observações" || rotulo === "Referências" ? "largo" : ""}>
               <dt>{rotulo}</dt>
               <dd>{valor || "—"}</dd>
             </div>
@@ -140,18 +143,37 @@ export function OcPagina() {
 
 const rotuloItem = (item: ItemOc) => [item.cor, item.tamanho].filter(Boolean).join(" ") || item.codigo;
 
-/** Grade cor × tamanho com o pedido e o cortado (o pedido não muda; o cortado vem dos pacotes). */
+/** Grade cor × tamanho de cada referência, com o pedido e o cortado (o cortado vem dos pacotes). */
 function Grade({ oc }: { oc: OrdemCorteDetalhe }) {
-  const cores = [...new Set(oc.itens.map((i) => i.cor ?? ""))];
-  const tamanhos = [...new Set(oc.itens.map((i) => i.tamanho ?? ""))]; // já vêm na ordem da grade
-  const celula = new Map(oc.itens.map((i) => [`${i.cor ?? ""}|${i.tamanho ?? ""}`, i]));
   const teveCorte = oc.itens.some((i) => i.pacotes.length > 0);
+  const varias = oc.referencias.length > 1;
 
   return (
     <section className="cartao bloco">
       <h2>
         Grade <span>{teveCorte ? "(pedido / cortado)" : "(pedido)"}</span>
       </h2>
+      {oc.referencias.map((r) => (
+        <div key={r.id} className="grade-da-referencia">
+          {varias && (
+            <h3>
+              {r.codigo} <span>{r.descricao}</span>
+            </h3>
+          )}
+          <TabelaGrade itens={oc.itens.filter((i) => i.referencia === r.id)} teveCorte={teveCorte} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function TabelaGrade({ itens, teveCorte }: { itens: ItemOc[]; teveCorte: boolean }) {
+  const cores = [...new Set(itens.map((i) => i.cor ?? ""))];
+  const tamanhos = [...new Set(itens.map((i) => i.tamanho ?? ""))]; // já vêm na ordem da grade
+  const celula = new Map(itens.map((i) => [`${i.cor ?? ""}|${i.tamanho ?? ""}`, i]));
+
+  return (
+    <>
       <div className="tabela-rolagem">
         <table className="grade-oc">
           <thead>
@@ -182,7 +204,7 @@ function Grade({ oc }: { oc: OrdemCorteDetalhe }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -207,7 +229,15 @@ function Pacotes({ oc, editavel: podeEditar }: { oc: OrdemCorteDetalhe; editavel
   const alterado = JSON.stringify(rascunho) !== salvo;
   const listaPacotes = Object.values(rascunho).flat();
   const totalCortado = listaPacotes.reduce((soma, v) => soma + (Number(v) || 0), 0);
-  const etiquetasPrevistas = listaPacotes.length * oc.partes.length;
+  const partesDa = new Map(oc.referencias.map((r) => [r.id, r.partes]));
+  const etiquetasPrevistas = oc.itens.reduce(
+    (soma, item) => soma + (rascunho[item.id]?.length ?? 0) * (partesDa.get(item.referencia)?.length ?? 0),
+    0,
+  );
+  const semPartes = oc.referencias.filter((r) => r.partes.length === 0).map((r) => r.codigo);
+  const varias = oc.referencias.length > 1;
+  const textoPartes = (partes: { nome: string; quantidade: number }[]) =>
+    partes.map((p) => `${p.nome} ×${p.quantidade}`).join(" · ");
 
   function mudar(item: number, mudanca: (pacotes: string[]) => string[]) {
     setRascunho((atual) => ({ ...atual, [item]: mudanca(atual[item] ?? []) }));
@@ -261,14 +291,21 @@ function Pacotes({ oc, editavel: podeEditar }: { oc: OrdemCorteDetalhe; editavel
       {editavel && (
         <p className="ajuda">
           Lance cada pacote cortado. A quantidade pode ser maior ou menor que a pedida, conforme o tecido.{" "}
-          {oc.partes.length > 0 ? (
-            <>
-              Cada pacote gera uma etiqueta por parte da ficha técnica:{" "}
-              <strong>{oc.partes.map((p) => `${p.nome} ×${p.quantidade}`).join(" · ")}</strong>.
-            </>
-          ) : (
+          Cada pacote gera uma etiqueta por parte da ficha técnica
+          {varias ? " da referência dele" : ""}:{" "}
+          {oc.referencias
+            .filter((r) => r.partes.length > 0)
+            .map((r) => (
+              <span key={r.id} className="partes-referencia">
+                {varias && `${r.codigo}: `}
+                <strong>{textoPartes(r.partes)}</strong>
+              </span>
+            ))}
+          {semPartes.length > 0 && (
             <strong className="sem-partes">
-              A ficha técnica desta referência ainda não tem as partes do corte: cadastre antes de conferir.
+              {varias
+                ? `A ficha técnica de ${semPartes.join(", ")} ainda não tem as partes do corte: cadastre antes de conferir.`
+                : "A ficha técnica desta referência ainda não tem as partes do corte: cadastre antes de conferir."}
             </strong>
           )}
         </p>
@@ -283,7 +320,7 @@ function Pacotes({ oc, editavel: podeEditar }: { oc: OrdemCorteDetalhe; editavel
             <div key={item.id} className="sku">
               <header>
                 <strong>{rotuloItem(item)}</strong>
-                <small>{item.codigo}</small>
+                <small>{varias ? `${item.referencia_codigo} · ${item.codigo}` : item.codigo}</small>
                 <span>
                   Pedida: <b>{item.quantidade}</b> · Cortada:{" "}
                   <b className={pacotes.length && cortadaItem !== item.quantidade ? "diferente" : ""}>
@@ -387,7 +424,7 @@ function Pacotes({ oc, editavel: podeEditar }: { oc: OrdemCorteDetalhe; editavel
           </button>
           <button
             className="botao botao-primario"
-            disabled={listaPacotes.length === 0 || oc.partes.length === 0}
+            disabled={listaPacotes.length === 0 || semPartes.length > 0}
             onClick={() => {
               if (pacotesValidos()) setConfirmarConferir(true);
             }}

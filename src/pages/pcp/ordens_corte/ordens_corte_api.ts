@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api";
+import type { Zpl } from "@/components/zebra/zebra";
 import type { Pagina } from "@/pages/cadastros/produtos/produtos_api";
 
 export type StatusOc = "aberta" | "em_corte" | "fechada" | "cancelada";
@@ -24,8 +25,9 @@ export interface OrdemCorte {
   id: number;
   numero: number;
   codigo: string;
-  referencia: number;
+  /** Códigos das referências da OC ("10000 + 20000"). */
   referencia_codigo: string;
+  /** Uma referência: a descrição dela; várias: as resumidas juntas. */
   referencia_descricao: string;
   status: StatusOc;
   status_rotulo: string;
@@ -63,6 +65,8 @@ export interface PacoteOc {
 
 export interface ItemOc {
   id: number;
+  referencia: number;
+  referencia_codigo: string;
   produto: number;
   codigo: string;
   descricao: string;
@@ -75,10 +79,23 @@ export interface ItemOc {
   pacotes: PacoteOc[];
 }
 
+export interface ParteCorte {
+  nome: string;
+  quantidade: number;
+}
+
+export interface ReferenciaOc {
+  id: number;
+  codigo: string;
+  descricao: string;
+  /** Partes do corte na ficha técnica: cada uma vira uma etiqueta por pacote dos SKUs desta referência. */
+  partes: ParteCorte[];
+}
+
 export interface OrdemCorteDetalhe extends OrdemCorte {
+  referencias: ReferenciaOc[];
+  /** Na ordem da OC: referência, cor, tamanho (a posição vai no código das etiquetas). */
   itens: ItemOc[];
-  /** Partes do corte na ficha técnica: cada uma vira uma etiqueta por pacote. */
-  partes: { nome: string; quantidade: number }[];
   etiquetas: { total: number; bipadas: number };
   eventos: EventoOc[];
 }
@@ -168,7 +185,7 @@ export function useGrade(referencia: number | null) {
 export function useCriarOc() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (dados: { referencia: number; itens: Record<number, number>; observacoes: string }) =>
+    mutationFn: (dados: { itens: Record<number, number>; observacoes: string }) =>
       api.post<OrdemCorteDetalhe>("/producao/ocs/", dados),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
   });
@@ -179,6 +196,11 @@ export function useEtiquetasOc(id: number) {
     queryKey: [...CHAVE, "etiquetas", id],
     queryFn: ({ signal }) => api.get<EtiquetaParte[]>(`/producao/ocs/${id}/etiquetas/`, { sinal: signal }),
   });
+}
+
+/** Etiquetas das partes em ZPL (Zebra); `parametros` traz os ajustes da impressora e, opcional, ?ids=. */
+export function buscarZplOc(id: number, parametros: string) {
+  return api.get<Zpl>(`/producao/ocs/${id}/etiquetas-zpl/?${parametros}`);
 }
 
 /** Ações da OC que devolvem a OC atualizada (pacotes, conferir, desfazer, cancelar). */
