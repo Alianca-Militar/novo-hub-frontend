@@ -1,6 +1,6 @@
 import { ErroApi, errosDosCampos, mensagemDeErro } from "@/shared";
 import { ArrowLeft, Copy, History, ImagePlus, Plus, Trash2, Unlink } from "lucide-react";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
@@ -127,7 +127,54 @@ function dadosDe(r: Referencia): Omit<DadosReferencia, "produtos"> {
     descricao_resumida: r.descricao_resumida,
     observacoes: r.observacoes,
     ativo: r.ativo,
+    b2b: r.b2b,
+    b2c: r.b2c,
   };
+}
+
+/**
+ * Dropdown de uma tabela auxiliar (Cadastros → Tabelas auxiliares). Valor que não está mais na lista (item
+ * desativado) continua aparecendo, marcado, para a referência não perder o que já tinha.
+ */
+function CampoTabela({
+  id,
+  rotulo,
+  valor,
+  opcoes,
+  desabilitado,
+  erro,
+  aoMudar,
+}: {
+  id: string;
+  rotulo: string;
+  valor: string;
+  opcoes: string[];
+  desabilitado: boolean;
+  erro: ReactNode;
+  aoMudar: (valor: string) => void;
+}) {
+  const fora = valor !== "" && !opcoes.includes(valor);
+  return (
+    <div className="campo">
+      <label htmlFor={id}>{rotulo}</label>
+      <select
+        id={id}
+        value={valor}
+        disabled={desabilitado}
+        onChange={(e) => aoMudar(e.target.value)}
+        aria-invalid={erro ? true : undefined}
+      >
+        <option value="">—</option>
+        {fora && <option value={valor}>{valor} (desativado)</option>}
+        {opcoes.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      {erro}
+    </div>
+  );
 }
 
 function FormularioReferencia({ referencia }: { referencia: Referencia }) {
@@ -261,76 +308,57 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
                 />
                 {erroCampo("descricao")}
               </div>
-              <div className="campo">
-                <label htmlFor="ref-grupo">Grupo</label>
-                <input
-                  id="ref-grupo"
-                  list="opcoes-grupos"
-                  maxLength={60}
-                  value={dados.grupo}
-                  disabled={!podeEditar}
-                  placeholder="Ex.: UNIFORMES"
-                  onChange={(e) => mudar("grupo", e.target.value.toUpperCase())}
-                  aria-invalid={erros.grupo ? true : undefined}
-                />
-                {erroCampo("grupo")}
-              </div>
-              <div className="campo">
-                <label htmlFor="ref-categoria">Categoria</label>
-                <input
-                  id="ref-categoria"
-                  list="opcoes-categorias"
-                  maxLength={60}
-                  value={dados.categoria}
-                  disabled={!podeEditar}
-                  placeholder="Ex.: VESTUÁRIO"
-                  onChange={(e) => mudar("categoria", e.target.value.toUpperCase())}
-                  aria-invalid={erros.categoria ? true : undefined}
-                />
-                {erroCampo("categoria")}
-              </div>
-              <div className="campo">
-                <label htmlFor="ref-subcategoria">Subcategoria</label>
-                <input
-                  id="ref-subcategoria"
-                  list="opcoes-subcategorias"
-                  maxLength={60}
-                  value={dados.subcategoria}
-                  disabled={!podeEditar}
-                  placeholder="Ex.: JAQUETAS"
-                  onChange={(e) => mudar("subcategoria", e.target.value.toUpperCase())}
-                  aria-invalid={erros.subcategoria ? true : undefined}
-                />
-                {erroCampo("subcategoria")}
-              </div>
-              <div className="campo">
-                <label htmlFor="ref-tipo-corporacao">Tipo de corporação</label>
-                <input
-                  id="ref-tipo-corporacao"
-                  list="opcoes-tipos-corporacao"
-                  maxLength={60}
-                  value={dados.tipo_corporacao}
-                  disabled={!podeEditar}
-                  placeholder="Ex.: POLÍCIA MILITAR"
-                  onChange={(e) => mudar("tipo_corporacao", e.target.value.toUpperCase())}
-                  aria-invalid={erros.tipo_corporacao ? true : undefined}
-                />
-                {erroCampo("tipo_corporacao")}
-              </div>
-              <div className="campo">
-                <label htmlFor="ref-corporacao">Corporação</label>
-                <input
-                  id="ref-corporacao"
-                  list="opcoes-corporacoes"
-                  maxLength={60}
-                  value={dados.corporacao}
-                  disabled={!podeEditar}
-                  placeholder="Ex.: PMMG"
-                  onChange={(e) => mudar("corporacao", e.target.value.toUpperCase())}
-                  aria-invalid={erros.corporacao ? true : undefined}
-                />
-                {erroCampo("corporacao")}
-              </div>
+              <CampoTabela
+                id="ref-grupo"
+                rotulo="Grupo"
+                valor={dados.grupo}
+                opcoes={opcoes?.grupos ?? []}
+                desabilitado={!podeEditar}
+                erro={erroCampo("grupo")}
+                aoMudar={(v) => mudar("grupo", v)}
+              />
+              <CampoTabela
+                id="ref-categoria"
+                rotulo="Categoria"
+                valor={dados.categoria}
+                opcoes={opcoes?.categorias.map((c) => c.nome) ?? []}
+                desabilitado={!podeEditar}
+                erro={erroCampo("categoria")}
+                aoMudar={(v) => {
+                  mudar("categoria", v);
+                  mudar("subcategoria", "");
+                }}
+              />
+              <CampoTabela
+                id="ref-subcategoria"
+                rotulo="Subcategoria"
+                valor={dados.subcategoria}
+                opcoes={subcategorias}
+                desabilitado={!podeEditar || !dados.categoria}
+                erro={erroCampo("subcategoria")}
+                aoMudar={(v) => mudar("subcategoria", v)}
+              />
+              <CampoTabela
+                id="ref-tipo-corporacao"
+                rotulo="Tipo de corporação"
+                valor={dados.tipo_corporacao}
+                opcoes={opcoes?.tipos_corporacao.map((t) => t.nome) ?? []}
+                desabilitado={!podeEditar}
+                erro={erroCampo("tipo_corporacao")}
+                aoMudar={(v) => {
+                  mudar("tipo_corporacao", v);
+                  mudar("corporacao", "");
+                }}
+              />
+              <CampoTabela
+                id="ref-corporacao"
+                rotulo="Corporação"
+                valor={dados.corporacao}
+                opcoes={corporacoes}
+                desabilitado={!podeEditar || !dados.tipo_corporacao}
+                erro={erroCampo("corporacao")}
+                aoMudar={(v) => mudar("corporacao", v)}
+              />
               <div className="campo">
                 <label htmlFor="ref-genero">Gênero</label>
                 <select
@@ -355,6 +383,26 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
                   descricao="Referência ativa"
                   desabilitado={!podeEditar}
                   aoAlternar={(ativo) => mudar("ativo", ativo)}
+                />
+              </div>
+              <div className="campo situacao">
+                <span className="rotulo">B2B</span>
+                <Interruptor
+                  ligado={dados.b2b}
+                  rotulo={dados.b2b ? "Sim" : "Não"}
+                  descricao="Referência vendida no B2B"
+                  desabilitado={!podeEditar}
+                  aoAlternar={(b2b) => mudar("b2b", b2b)}
+                />
+              </div>
+              <div className="campo situacao">
+                <span className="rotulo">B2C</span>
+                <Interruptor
+                  ligado={dados.b2c}
+                  rotulo={dados.b2c ? "Sim" : "Não"}
+                  descricao="Referência vendida no B2C"
+                  desabilitado={!podeEditar}
+                  aoAlternar={(b2c) => mudar("b2c", b2c)}
                 />
               </div>
               <div className="campo largo">
@@ -384,31 +432,6 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
               </div>
             </div>
           </div>
-          <datalist id="opcoes-grupos">
-            {opcoes?.grupos.map((g) => (
-              <option key={g} value={g} />
-            ))}
-          </datalist>
-          <datalist id="opcoes-categorias">
-            {opcoes?.categorias.map((c) => (
-              <option key={c.nome} value={c.nome} />
-            ))}
-          </datalist>
-          <datalist id="opcoes-subcategorias">
-            {subcategorias.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-          <datalist id="opcoes-tipos-corporacao">
-            {opcoes?.tipos_corporacao.map((t) => (
-              <option key={t.nome} value={t.nome} />
-            ))}
-          </datalist>
-          <datalist id="opcoes-corporacoes">
-            {corporacoes.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
         </section>
 
         <section className="cartao bloco">

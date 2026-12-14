@@ -1,0 +1,134 @@
+.pagina-tabelas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .topo {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .bloco-tabela {
+    padding: var(--espaco-5);
+
+    h2 {
+      margin: 0 0 var(--espaco-3);
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: 0 0 var(--espaco-2);
+      font-size: 14px;
+
+      span {
+        font-weight: 400;
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  .hierarquia {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--espaco-5);
+  }
+
+  .vazio {
+    margin: 0;
+    padding: var(--espaco-3);
+    color: var(--cor-texto-suave);
+  }
+
+  .lista-tabela {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espaco-3);
+
+    .alerta-erro {
+      align-self: stretch;
+    }
+
+    ul {
+      align-self: stretch;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: var(--espaco-3);
+      padding: var(--espaco-2) var(--espaco-3);
+      border-bottom: 1px solid var(--cor-borda);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &.selecionado {
+        background: var(--cor-marca-50);
+      }
+
+      &.inativo .nome {
+        color: var(--cor-texto-suave);
+        text-decoration: line-through;
+      }
+
+      &.vazio {
+        display: block;
+      }
+    }
+
+    .nome {
+      overflow: hidden;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .selecionavel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--espaco-2);
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-weight: 500;
+      color: var(--cor-texto);
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--cor-marca-700);
+      }
+    }
+
+    .usos {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+      white-space: nowrap;
+    }
+
+    .acoes {
+      display: flex;
+      gap: var(--espaco-1);
+      min-width: 44px;
+      justify-content: flex-end;
+    }
+  }
+}
+
+/* Janela de nome (o <dialog> fica fora da página). */
+.janela-formulario .ajuda {
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}

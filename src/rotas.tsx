@@ -31,6 +31,7 @@ import { PrecosFaccao } from "@/pages/cadastros/precos_faccao/precos_faccao";
 import { ReferenciaPagina } from "@/pages/cadastros/referencias/referencia/referencia";
 import { Referencias } from "@/pages/cadastros/referencias/referencias";
 import { Setores } from "@/pages/cadastros/setores/setores";
+import { TabelasAuxiliares } from "@/pages/cadastros/tabelas/tabelas";
 import { Comercial } from "@/pages/comercial/comercial";
 import { DpRh } from "@/pages/dp_rh/dp_rh";
 import { NaoEncontrada } from "@/pages/erros/nao_encontrada/nao_encontrada";
@@ -100,6 +101,7 @@ export const rotas = createBrowserRouter([
             { path: "produtos", element: <Produtos /> },
             { path: "referencias", element: <Referencias /> },
             { path: "referencias/:id", element: <ReferenciaPagina /> },
+            { path: "tabelas", element: <TabelasAuxiliares /> },
             { path: "materias-primas", element: <MateriasPrimas /> },
             { path: "partes", element: <Partes /> },
             { path: "fichas", element: <Fichas /> },
