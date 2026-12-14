@@ -24,6 +24,10 @@ export interface Produto {
   referencia_codigo: string | null;
   cor: string | null;
   tamanho: string | null;
+  /** Descartado (não vai ser usado): sai da lista a vincular. */
+  descartado_em: string | null;
+  descartado_por: string | null;
+  motivo_descarte: string;
 }
 
 export interface Pagina<T> {
@@ -86,16 +90,19 @@ export const POR_PAGINA = 100;
 const CHAVE = ["cadastros", "produtos"] as const;
 const CHAVE_SITUACAO = [...CHAVE, "sincronizacao"] as const;
 
-/** SKUs do SAP ainda sem referência. */
-export function useProdutosPendentes(filtros: FiltrosProdutos) {
-  const params = new URLSearchParams({ vinculo: "pendentes" });
+/** Abas de Produtos do SAP: aguardando vínculo, já vinculados e descartados. */
+export type AbaProdutos = "pendentes" | "vinculados" | "descartados";
+
+/** SKUs do SAP de uma aba. */
+export function useProdutos(aba: AbaProdutos, filtros: FiltrosProdutos) {
+  const params = new URLSearchParams({ vinculo: aba });
   if (filtros.busca.trim()) params.set("busca", filtros.busca.trim());
   if (filtros.grupo_sap) params.set("grupo_sap", filtros.grupo_sap);
   if (filtros.status) params.set("status", filtros.status);
   if (filtros.pagina > 1) params.set("page", String(filtros.pagina));
 
   return useQuery({
-    queryKey: [...CHAVE, "pendentes", params.toString()],
+    queryKey: [...CHAVE, "lista", params.toString()],
     queryFn: ({ signal }) => api.get<Pagina<Produto>>(`/cadastros/produtos/?${params}`, { sinal: signal }),
     placeholderData: keepPreviousData,
   });
@@ -200,5 +207,33 @@ export function useVincular() {
       void queryClient.invalidateQueries({ queryKey: CHAVE });
       void queryClient.invalidateQueries({ queryKey: ["cadastros", "referencias"] });
     },
+  });
+}
+
+function useInvalidarProdutos() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: CHAVE });
+    void queryClient.invalidateQueries({ queryKey: CHAVE_GRUPOS });
+  };
+}
+
+/** Tira SKUs da lista a vincular (duplicado, não usado...). */
+export function useDescartar() {
+  const invalidar = useInvalidarProdutos();
+  return useMutation({
+    mutationFn: ({ produtos, motivo }: { produtos: number[]; motivo: string }) =>
+      api.post<{ descartados: number }>("/cadastros/produtos/descartar/", { produtos, motivo }),
+    onSuccess: invalidar,
+  });
+}
+
+/** Descartados voltam para a aba "Aguardando vínculo". */
+export function useRestaurar() {
+  const invalidar = useInvalidarProdutos();
+  return useMutation({
+    mutationFn: (produtos: number[]) =>
+      api.post<{ restaurados: number }>("/cadastros/produtos/restaurar/", { produtos }),
+    onSuccess: invalidar,
   });
 }

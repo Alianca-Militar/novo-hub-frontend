@@ -1,5 +1,5 @@
 import { ErroApi, errosDosCampos, mensagemDeErro } from "@/shared";
-import { Link2, RefreshCw, X } from "lucide-react";
+import { Link2, RefreshCw, Trash2, Undo2, X } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -12,11 +12,14 @@ import { Paginacao } from "@/components/paginacao/paginacao";
 import { useProximoCodigo, useReferencias } from "../referencias/referencias_api";
 import {
   POR_PAGINA,
+  useDescartar,
   useGruposSap,
-  useProdutosPendentes,
+  useProdutos,
+  useRestaurar,
   useSincronizar,
   useSituacaoSap,
   useVincular,
+  type AbaProdutos,
   type FiltrosProdutos,
   type Posicao,
   type Produto,
@@ -24,19 +27,46 @@ import {
 
 import "./produtos.css";
 
-/** Cadastros → Produtos do SAP: SKUs que ainda não estão em nenhuma referência. */
+const ABAS: { valor: AbaProdutos; rotulo: string }[] = [
+  { valor: "pendentes", rotulo: "Aguardando vínculo" },
+  { valor: "vinculados", rotulo: "Vinculados" },
+  { valor: "descartados", rotulo: "Descartados" },
+];
+
+const VAZIO: Record<AbaProdutos, { filtrado: string; geral: string }> = {
+  pendentes: {
+    filtrado: "Nenhum produto aguardando vínculo com esses filtros.",
+    geral: "Todos os produtos já estão em uma referência ou foram descartados.",
+  },
+  vinculados: {
+    filtrado: "Nenhum produto vinculado com esses filtros.",
+    geral: "Nenhum produto vinculado ainda.",
+  },
+  descartados: {
+    filtrado: "Nenhum produto descartado com esses filtros.",
+    geral: "Nenhum produto descartado.",
+  },
+};
+
+/**
+ * Cadastros → Produtos do SAP, em 3 abas: aguardando vínculo (salvar em uma referência ou descartar),
+ * vinculados (em qual referência estão) e descartados (dá para voltar para aguardando).
+ */
 export function Produtos() {
   const pode = usePermissao("cadastros");
+  const [aba, setAba] = useState<AbaProdutos>("pendentes");
   const [busca, setBusca] = useState("");
   const [grupo, setGrupo] = useState("");
   const [status, setStatus] = useState<FiltrosProdutos["status"]>("");
   const [pagina, setPagina] = useState(1);
   const buscaAdiada = useDeferredValue(busca);
-  // A seleção vale entre páginas e filtros: dá para juntar SKUs achados em buscas diferentes.
+  // A seleção vale entre páginas e filtros (da mesma aba): dá para juntar SKUs de buscas diferentes.
   const [selecionados, setSelecionados] = useState<Map<number, Produto>>(new Map());
   const [vinculando, setVinculando] = useState(false);
+  const [descartando, setDescartando] = useState(false);
+  const restaurar = useRestaurar();
 
-  const { data, isPending, isFetching, error } = useProdutosPendentes({
+  const { data, isPending, isFetching, error } = useProdutos(aba, {
     busca: buscaAdiada,
     grupo_sap: grupo,
     status,
@@ -45,13 +75,22 @@ export function Produtos() {
   const { data: todosGrupos } = useGruposSap();
   const grupos = todosGrupos?.filter((g) => g.tipo === "produto");
   const produtos = data?.results ?? [];
+  const marcavel = pode("editar") && aba !== "vinculados";
   const todosDaPaginaMarcados = produtos.length > 0 && produtos.every((p) => selecionados.has(p.id));
+  const colunas = 5 + (marcavel ? 1 : 0) + (aba === "pendentes" ? 0 : 1);
 
   function filtrar<T>(definir: (valor: T) => void) {
     return (valor: T) => {
       definir(valor);
       setPagina(1);
     };
+  }
+
+  function trocarAba(nova: AbaProdutos) {
+    setAba(nova);
+    setPagina(1);
+    setSelecionados(new Map());
+    restaurar.reset();
   }
 
   function alternar(produto: Produto) {
@@ -78,13 +117,29 @@ export function Produtos() {
     <div className="pagina-produtos">
       <SituacaoSap podeSincronizar={pode("editar")} />
 
+      <nav className="abas-produtos" aria-label="Situação dos produtos">
+        {ABAS.map((a) => (
+          <button
+            key={a.valor}
+            type="button"
+            className={a.valor === aba ? "ativa" : ""}
+            aria-pressed={a.valor === aba}
+            onClick={() => trocarAba(a.valor)}
+          >
+            {a.rotulo}
+            {a.valor === aba && data && <span className="contagem">{data.count}</span>}
+          </button>
+        ))}
+      </nav>
+
       <div className="filtros">
         <Busca valor={busca} aoMudar={filtrar(setBusca)} placeholder="Buscar por código, descrição ou EAN" />
         <select aria-label="Grupo no SAP" value={grupo} onChange={(e) => filtrar(setGrupo)(e.target.value)}>
           <option value="">Todos os grupos</option>
           {grupos?.map((g) => (
             <option key={g.codigo} value={g.codigo}>
-              {g.nome || `Grupo ${g.codigo}`} ({g.pendentes})
+              {g.nome || `Grupo ${g.codigo}`}
+              {aba === "pendentes" ? ` (${g.pendentes})` : ""}
             </option>
           ))}
         </select>
@@ -99,9 +154,9 @@ export function Produtos() {
         </select>
       </div>
 
-      {error && (
+      {(error || restaurar.error) && (
         <div className="alerta-erro" role="alert">
-          {mensagemDeErro(error, "Não foi possível carregar os produtos.")}
+          {mensagemDeErro(error ?? restaurar.error, "Não foi possível carregar os produtos.")}
         </div>
       )}
 
@@ -109,7 +164,7 @@ export function Produtos() {
         <table className="tabela">
           <thead>
             <tr>
-              {pode("editar") && (
+              {marcavel && (
                 <th className="marcar">
                   <input
                     type="checkbox"
@@ -124,19 +179,21 @@ export function Produtos() {
               <th>EAN</th>
               <th>Grupo no SAP</th>
               <th>Un.</th>
+              {aba === "vinculados" && <th>Referência</th>}
+              {aba === "descartados" && <th>Descartado</th>}
             </tr>
           </thead>
           <tbody>
             {isPending && (
               <tr>
-                <td className="vazio" colSpan={6}>
+                <td className="vazio" colSpan={colunas}>
                   Carregando…
                 </td>
               </tr>
             )}
             {data?.count === 0 && (
               <tr>
-                <td className="vazio" colSpan={6}>
+                <td className="vazio" colSpan={colunas}>
                   {grupos?.length === 0 ? (
                     <>
                       Nenhum grupo do SAP trazido como produto. Escolha em{" "}
@@ -144,9 +201,9 @@ export function Produtos() {
                       itens.
                     </>
                   ) : buscaAdiada || grupo ? (
-                    "Nenhum produto sem referência com esses filtros."
+                    VAZIO[aba].filtrado
                   ) : (
-                    "Todos os produtos já estão em uma referência."
+                    VAZIO[aba].geral
                   )}
                 </td>
               </tr>
@@ -155,9 +212,9 @@ export function Produtos() {
               <tr
                 key={p.id}
                 className={`${selecionados.has(p.id) ? "marcado" : ""} ${p.ativo ? "" : "inativo"}`}
-                onClick={pode("editar") ? () => alternar(p) : undefined}
+                onClick={marcavel ? () => alternar(p) : undefined}
               >
-                {pode("editar") && (
+                {marcavel && (
                   <td className="marcar">
                     <input
                       type="checkbox"
@@ -178,6 +235,22 @@ export function Produtos() {
                 <td className="ean">{p.ean || "—"}</td>
                 <td>{p.grupo_sap || "—"}</td>
                 <td>{p.unidade}</td>
+                {aba === "vinculados" && (
+                  <td>
+                    {p.referencia ? (
+                      <Link to={`/cadastros/referencias/${p.referencia}`}>{p.referencia_codigo}</Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                )}
+                {aba === "descartados" && (
+                  <td className="descarte">
+                    {formatarDataHora(p.descartado_em)}
+                    {p.descartado_por && <small>por {p.descartado_por}</small>}
+                    {p.motivo_descarte && <small className="motivo">{p.motivo_descarte}</small>}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -189,7 +262,7 @@ export function Produtos() {
         porPagina={POR_PAGINA}
         pagina={pagina}
         aoMudar={setPagina}
-        rotulo="produtos sem referência"
+        rotulo={ABAS.find((a) => a.valor === aba)?.rotulo.toLowerCase() ?? "produtos"}
       />
 
       {selecionados.size > 0 && (
@@ -202,10 +275,30 @@ export function Produtos() {
             <X size={14} />
             Limpar
           </button>
-          <button type="button" className="botao botao-primario" onClick={() => setVinculando(true)}>
-            <Link2 size={16} />
-            Salvar em uma referência
-          </button>
+          {aba === "pendentes" ? (
+            <>
+              <button type="button" className="botao botao-secundario" onClick={() => setDescartando(true)}>
+                <Trash2 size={16} />
+                Descartar
+              </button>
+              <button type="button" className="botao botao-primario" onClick={() => setVinculando(true)}>
+                <Link2 size={16} />
+                Salvar em uma referência
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="botao botao-primario"
+              disabled={restaurar.isPending}
+              onClick={() =>
+                restaurar.mutate([...selecionados.keys()], { onSuccess: () => setSelecionados(new Map()) })
+              }
+            >
+              <Undo2 size={16} />
+              Voltar para aguardando vínculo
+            </button>
+          )}
         </div>
       )}
 
@@ -217,7 +310,72 @@ export function Produtos() {
           aoVincular={() => setSelecionados(new Map())}
         />
       )}
+
+      {descartando && (
+        <JanelaDescartar
+          produtos={[...selecionados.values()]}
+          aoFechar={() => setDescartando(false)}
+          aoDescartar={() => {
+            setDescartando(false);
+            setSelecionados(new Map());
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Confirma o descarte dos SKUs marcados, com um motivo opcional (ex.: "duplicado do PRP002"). */
+function JanelaDescartar({
+  produtos,
+  aoFechar,
+  aoDescartar,
+}: {
+  produtos: Produto[];
+  aoFechar: () => void;
+  aoDescartar: () => void;
+}) {
+  const descartar = useDescartar();
+  const [motivo, setMotivo] = useState("");
+  const qtd = produtos.length;
+
+  return (
+    <JanelaFormulario
+      aberta
+      titulo={qtd === 1 ? "Descartar 1 SKU" : `Descartar ${qtd} SKUs`}
+      textoSalvar="Descartar"
+      processando={descartar.isPending}
+      erro={descartar.error ? mensagemDeErro(descartar.error) : null}
+      aoFechar={aoFechar}
+      aoSalvar={() =>
+        descartar.mutate({ produtos: produtos.map((p) => p.id), motivo }, { onSuccess: aoDescartar })
+      }
+    >
+      <p className="ajuda-janela">
+        {qtd === 1 ? "O SKU sai" : "Os SKUs saem"} da lista de aguardando vínculo e{" "}
+        {qtd === 1 ? "vai" : "vão"} para a aba Descartados. Dá para voltar quando quiser.
+      </p>
+      <ul className="lista-descartar">
+        {produtos.slice(0, 8).map((p) => (
+          <li key={p.id}>
+            <code>{p.codigo}</code> {p.descricao}
+          </li>
+        ))}
+        {qtd > 8 && <li>… e mais {qtd - 8}</li>}
+      </ul>
+      <div className="campo">
+        <label htmlFor="descarte-motivo">
+          Motivo <span className="opcional">(opcional)</span>
+        </label>
+        <input
+          id="descarte-motivo"
+          maxLength={200}
+          value={motivo}
+          placeholder="Ex.: duplicado do PRP002, não é mais produzido"
+          onChange={(e) => setMotivo(e.target.value)}
+        />
+      </div>
+    </JanelaFormulario>
   );
 }
 
