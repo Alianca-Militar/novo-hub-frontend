@@ -36,11 +36,16 @@ export function Horarios() {
   const [excluindo, setExcluindo] = useState<FaixaHorario | null>(null);
   const [copiando, setCopiando] = useState(false);
 
-  const doDia = (d: number) => faixas?.filter((f) => f.dia === d) ?? [];
+  // Na mesma hora de início, a produtiva vem antes da pausa que fica dentro dela.
+  const doDia = (d: number) =>
+    (faixas ?? [])
+      .filter((f) => f.dia === d)
+      .sort((a, b) => a.inicio.localeCompare(b.inicio) || (a.tipo === "produtiva" ? -1 : 1));
   const produtivo = (d: number) =>
     doDia(d)
       .filter((f) => f.tipo === "produtiva")
-      .reduce((soma, f) => soma + f.minutos, 0);
+      .reduce((soma, f) => soma + f.minutos_uteis, 0);
+  const porId = new Map(faixas?.map((f) => [f.id, f]));
   const lista = doDia(dia);
   const pausas = lista.filter((f) => f.tipo === "pausa").reduce((soma, f) => soma + f.minutos, 0);
 
@@ -49,7 +54,9 @@ export function Horarios() {
       <div className="topo">
         <p>
           A jornada de cada dia em faixas. As <b>produtivas</b> pedem o apontamento hora a hora no tablet da
-          célula e contam meta; as <b>pausas</b> (café, almoço) não. Dia sem faixas não produz.
+          célula e contam meta; as <b>pausas</b> (café, almoço) não. Uma pausa pode ficar dentro de uma faixa
+          produtiva (ex.: faixa 08:00–09:10 com café de 10 min): a faixa continua sendo um apontamento só e a
+          meta usa os minutos úteis. Dia sem faixas não produz.
         </p>
       </div>
 
@@ -128,16 +135,28 @@ export function Horarios() {
                 </tr>
               )}
               {lista.map((f) => (
-                <tr key={f.id} className={f.tipo}>
+                <tr key={f.id} className={`${f.tipo}${f.dentro_de ? " dentro" : ""}`}>
                   <td className="hora">{f.inicio}</td>
                   <td className="hora">{f.fim}</td>
-                  <td className="numero">{duracao(f.minutos)}</td>
+                  <td className="numero">
+                    {duracao(f.minutos_uteis)}
+                    {f.minutos_uteis !== f.minutos && (
+                      <small className="total-faixa">de {duracao(f.minutos)}</small>
+                    )}
+                  </td>
                   <td>
                     <span className={`etiqueta ${f.tipo === "produtiva" ? "sucesso" : "neutra"}`}>
                       {f.tipo_rotulo}
                     </span>
                   </td>
-                  <td>{f.descricao || "—"}</td>
+                  <td>
+                    {f.descricao || "—"}
+                    {f.dentro_de && porId.get(f.dentro_de) && (
+                      <small className="dentro-de">
+                        dentro da faixa {porId.get(f.dentro_de)?.inicio}–{porId.get(f.dentro_de)?.fim}
+                      </small>
+                    )}
+                  </td>
                   <td className="acoes">
                     {pode("editar") && (
                       <>
@@ -166,7 +185,7 @@ export function Horarios() {
           key={editando?.id ?? "nova"}
           faixa={editando ?? undefined}
           dia={dia}
-          sugestaoInicio={lista.at(-1)?.fim ?? "07:00"}
+          sugestaoInicio={lista.reduce((maior, f) => (f.fim > maior ? f.fim : maior), "") || "07:00"}
           aoFechar={() => setEditando(undefined)}
         />
       )}

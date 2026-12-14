@@ -322,3 +322,54 @@
     }
   }
 }
+
+/* Conjunto: uma aba por referência (conjunto e subprodutos). */
+.abas-conjunto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+
+  a {
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--raio) var(--raio) 0 0;
+    font-weight: 500;
+    color: var(--cor-texto-suave);
+    text-decoration: none;
+
+    &.active {
+      border-color: var(--cor-borda);
+      background: var(--cor-superficie, #fff);
+      color: var(--cor-marca-700);
+      margin-bottom: -1px;
+    }
+
+    &.aba-falta {
+      color: var(--cor-destaque-escuro);
+    }
+  }
+}
+
+.composicao-conjunto {
+  margin-top: var(--espaco-4);
+
+  select {
+    width: 100%;
+    min-width: 200px;
+  }
+
+  .sem-par select,
+  .sem-par {
+    color: var(--cor-erro);
+  }
+
+  .automatico,
+  .manual {
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+    white-space: nowrap;
+  }
+}

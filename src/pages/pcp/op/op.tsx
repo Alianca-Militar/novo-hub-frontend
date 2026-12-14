@@ -76,6 +76,21 @@ export function OpPagina() {
     ],
     ["Observações", op.observacoes || "—"],
   ];
+  if (op.conjunto) {
+    dados.splice(3, 0, [
+      "Conjunto",
+      <span>
+        {op.conjunto.codigo} · {op.conjunto.descricao} ({op.conjunto.posicao_rotulo.toLowerCase()})
+        {op.conjunto.irmas.map((irma) => (
+          <span key={irma.id}>
+            {" · irmã "}
+            <Link to={`/pcp/ops/${irma.id}`}>{irma.codigo}</Link> ({irma.posicao_rotulo.toLowerCase()},{" "}
+            {irma.destino_rotulo.toLowerCase()}, {irma.setor ?? irma.status_rotulo})
+          </span>
+        ))}
+      </span>,
+    ]);
+  }
 
   return (
     <div className="pagina-op">
@@ -137,7 +152,10 @@ export function OpPagina() {
         )}
         <dl className="dados">
           {dados.map(([rotulo, valor]) => (
-            <div key={rotulo} className={rotulo === "Observações" || rotulo === "Produto" ? "largo" : ""}>
+            <div
+              key={rotulo}
+              className={["Observações", "Produto", "Conjunto"].includes(rotulo) ? "largo" : ""}
+            >
               <dt>{rotulo}</dt>
               <dd>{valor}</dd>
             </div>
@@ -216,6 +234,12 @@ export function OpPagina() {
         }}
       >
         <p>A OP sai do kanban e os itens dela voltam a ficar disponíveis para uma nova OP.</p>
+        {op.conjunto && op.conjunto.irmas.length > 0 && (
+          <p>
+            <strong>É uma OP de conjunto:</strong> a irmã {op.conjunto.irmas.map((i) => i.codigo).join(", ")}{" "}
+            também é cancelada (as duas voltam juntas).
+          </p>
+        )}
       </Confirmacao>
     </div>
   );

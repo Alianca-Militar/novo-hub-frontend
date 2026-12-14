@@ -181,7 +181,14 @@ export function useSincronizar() {
 }
 
 /** Referência nova: o código é o próximo da sequência, gerado pelo backend. */
-export type DestinoVinculo = { referencia: number } | { nova: { descricao: string } };
+export type DestinoVinculo =
+  | { referencia: number }
+  | { nova: { descricao: string } }
+  /** Subproduto de um conjunto: código = código da mãe + próxima letra (A, B…). */
+  | { subproduto: { mae: number; posicao: Posicao; descricao: string } };
+
+/** Posição do subproduto no conjunto. */
+export type Posicao = "cima" | "baixo";
 
 /** Põe os SKUs numa referência existente ou numa nova. Devolve o id da referência. */
 export function useVincular() {

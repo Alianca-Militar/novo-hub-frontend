@@ -162,6 +162,7 @@ interface ReferenciaEscolhida {
   id: number;
   codigo: string;
   descricao: string;
+  conjunto: boolean;
 }
 
 /** Quantidades digitadas, por "referência:produto" (ao tirar uma referência, as dela saem junto). */
@@ -193,9 +194,16 @@ function JanelaNovaOc({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (i
 
   function alternar(r: ReferenciaEscolhida) {
     setAviso(null);
-    setEscolhidas((atual) =>
-      atual.some((e) => e.id === r.id) ? atual.filter((e) => e.id !== r.id) : [...atual, r],
-    );
+    setEscolhidas((atual) => {
+      if (atual.some((e) => e.id === r.id)) return atual.filter((e) => e.id !== r.id);
+      // A OC de um conjunto tem só aquele conjunto: escolher um conjunto (ou outra referência com um
+      // conjunto escolhido) troca a escolha.
+      if (r.conjunto || atual.some((e) => e.conjunto)) {
+        if (atual.length) setAviso("A OC de um conjunto tem só aquele conjunto: a escolha anterior saiu.");
+        return [r];
+      }
+      return [...atual, r];
+    });
   }
 
   function salvar() {
@@ -270,6 +278,7 @@ function JanelaNovaOc({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (i
                   </span>
                   <strong>{r.codigo}</strong>
                   <span>{r.descricao}</span>
+                  {r.conjunto && <span className="etiqueta">Conjunto</span>}
                 </button>
               );
             })}
@@ -286,6 +295,12 @@ function JanelaNovaOc({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (i
               Alterar referências
             </button>
           </div>
+          {escolhidas.some((r) => r.conjunto) && (
+            <p className="ajuda-janela">
+              Pedido em conjuntos (tamanho "G/44" = casaco G + calça 44). O corte recebe as peças separadas,
+              somadas: o HUB desdobra cada conjunto na peça de cima e na de baixo.
+            </p>
+          )}
           {escolhidas.map((r) => (
             <GradeReferencia
               key={r.id}

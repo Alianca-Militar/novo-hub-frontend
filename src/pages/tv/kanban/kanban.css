@@ -214,6 +214,17 @@
       font-size: 17px;
     }
 
+    /* OP de conjunto: onde está a irmã. */
+    .conjunto {
+      margin: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 15px;
+      font-weight: 700;
+      color: #7a5af8;
+    }
+
     .rodape {
       display: flex;
       justify-content: space-between;

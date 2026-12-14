@@ -158,3 +158,8 @@
     }
   }
 }
+
+/* OC de conjunto: o pedido em conjuntos vem antes da grade das peças. */
+.folha-oc .pedido-conjunto {
+  margin-bottom: 12px;
+}

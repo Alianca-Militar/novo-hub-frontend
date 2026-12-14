@@ -861,3 +861,38 @@
     color: var(--cor-destaque-escuro);
   }
 }
+
+/* Conjunto: uma aba por ficha (conjunto e subprodutos). */
+.pagina-ficha .abas-conjunto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+
+  a {
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--raio) var(--raio) 0 0;
+    font-weight: 500;
+    color: var(--cor-texto-suave);
+    text-decoration: none;
+
+    small {
+      margin-left: var(--espaco-1);
+      font-weight: 400;
+    }
+
+    &.active {
+      border-color: var(--cor-borda);
+      background: var(--cor-superficie, #fff);
+      color: var(--cor-marca-700);
+      margin-bottom: -1px;
+    }
+
+    &.sem-ficha {
+      color: var(--cor-destaque-escuro);
+    }
+  }
+}

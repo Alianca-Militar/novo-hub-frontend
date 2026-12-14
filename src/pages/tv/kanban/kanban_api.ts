@@ -36,6 +36,8 @@ export interface CardKanban {
   pacotes: { sku: string; numero: number; quantidade: number; marcado?: boolean }[];
   /** Só no card de pacote. */
   pacote?: { numero: number; total: number; sku: string };
+  /** OP de conjunto: onde está a irmã ("Conjunto: parte de baixo OP00002 · Preparação"). */
+  conjunto?: string | null;
 }
 
 export interface ColunaKanban {

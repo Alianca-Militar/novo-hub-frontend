@@ -90,6 +90,19 @@
     color: var(--cor-texto-suave);
   }
 
+  /* Pausa dentro de uma faixa produtiva: recuada, logo abaixo dela. */
+  tr.dentro td.hora:first-child {
+    padding-left: var(--espaco-6);
+  }
+
+  .total-faixa,
+  .dentro-de {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+
   .numero {
     width: 1%;
     text-align: right;

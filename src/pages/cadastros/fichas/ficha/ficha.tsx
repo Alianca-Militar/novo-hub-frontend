@@ -1,7 +1,7 @@
 import { ErroApi, mensagemDeErro } from "@/shared";
-import { ArrowLeft, History, ImagePlus, Printer, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, History, ImagePlus, Printer, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, NavLink, useNavigate, useParams } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
 import { useSessao } from "@/auth/use_sessao";
@@ -11,6 +11,7 @@ import {
   CLASSE_STATUS,
   data,
   reais,
+  useCopiarFicha,
   useExcluirFicha,
   useFicha,
   useImagemFicha,
@@ -21,6 +22,7 @@ import {
   type Ficha,
   type ImagemFicha,
 } from "../fichas_api";
+import { JanelaReferenciaSemFicha } from "../janela_referencia";
 import { SecaoFluxo } from "./fluxo";
 import { ImpressaoFicha, JanelaImprimir } from "./impressao";
 import type { ParteImpressao } from "./impressao_opcoes";
@@ -80,6 +82,8 @@ function ConteudoFicha({ ficha }: { ficha: Ficha }) {
   const navegar = useNavigate();
   const mudarStatus = useStatusFicha(ficha.id);
   const excluir = useExcluirFicha(ficha.id);
+  const copiar = useCopiarFicha(ficha.id);
+  const [copiando, setCopiando] = useState(false);
   const [confirmar, setConfirmar] = useState<AcaoStatus | "excluir" | null>(null);
   // "escolher" = janela de opções aberta; Set = imprimindo essas partes.
   const [imprimindo, setImprimindo] = useState<"escolher" | Set<ParteImpressao> | null>(null);
@@ -122,6 +126,12 @@ function ConteudoFicha({ ficha }: { ficha: Ficha }) {
             <Printer size={14} />
             Imprimir
           </button>
+          {pode("criar") && (
+            <button className="botao botao-secundario botao-pequeno" onClick={() => setCopiando(true)}>
+              <Copy size={14} />
+              Copiar ficha
+            </button>
+          )}
           {podeExcluir && (
             <button className="botao botao-secundario botao-pequeno" onClick={() => setConfirmar("excluir")}>
               <Trash2 size={14} />
@@ -139,6 +149,22 @@ function ConteudoFicha({ ficha }: { ficha: Ficha }) {
           ))}
         </div>
       </div>
+
+      {ficha.conjunto && (
+        <nav className="abas-conjunto" aria-label="Fichas do conjunto">
+          {ficha.conjunto.abas.map((aba) =>
+            aba.ficha ? (
+              <NavLink key={aba.referencia} to={`/cadastros/fichas/${aba.ficha}`} end>
+                {aba.rotulo} <small>{aba.status_rotulo}</small>
+              </NavLink>
+            ) : (
+              <Link key={aba.referencia} className="sem-ficha" to="/cadastros/fichas" title="Criar a ficha">
+                {aba.rotulo} <small>sem ficha</small>
+              </Link>
+            ),
+          )}
+        </nav>
+      )}
 
       <section className="cartao bloco">
         <h2>
@@ -175,9 +201,51 @@ function ConteudoFicha({ ficha }: { ficha: Ficha }) {
 
       <SecaoMateriasPrimas ficha={ficha} podeEditar={podeEditar} />
       <SecaoFluxo ficha={ficha} podeEditar={podeEditar} />
-      <SecaoRoteiro ficha={ficha} podeEditar={podeEditar} />
-      <SecaoPartesCorte ficha={ficha} podeEditar={podeEditar} />
+      {ficha.conjunto?.e_conjunto ? (
+        <section className="cartao bloco">
+          <h2>Roteiro e partes do corte</h2>
+          <p className="ajuda-bloco">
+            O conjunto não tem roteiro nem partes do corte: cada subproduto tem os seus (veja as abas acima).
+            Aqui ficam só os materiais do conjunto (ex.: saco, cabide, etiqueta do conjunto). A ficha do
+            conjunto só pode ser enviada para aprovação depois que as fichas dos subprodutos estiverem
+            aprovadas.
+          </p>
+        </section>
+      ) : (
+        <>
+          <SecaoRoteiro ficha={ficha} podeEditar={podeEditar} />
+          <SecaoPartesCorte ficha={ficha} podeEditar={podeEditar} />
+        </>
+      )}
       {ficha.ve_custos && <Totais ficha={ficha} />}
+
+      {copiando && (
+        <JanelaReferenciaSemFicha
+          titulo={`Copiar a ficha ${ref.codigo}`}
+          textoSalvar="Copiar"
+          ajuda={
+            <>
+              Escolha a referência que vai receber a cópia (só aparecem as que ainda não têm ficha). Vão os
+              dados, as imagens, as matérias-primas, o fluxo, o roteiro com a cronoanálise e as partes do
+              corte. A cópia nasce em rascunho, revisão 0.
+            </>
+          }
+          processando={copiar.isPending}
+          erro={copiar.error ? mensagemDeErro(copiar.error) : null}
+          aoFechar={() => {
+            setCopiando(false);
+            copiar.reset();
+          }}
+          aoEscolher={(referencia) =>
+            copiar.mutate(referencia, {
+              onSuccess: (copia) => {
+                setCopiando(false);
+                navegar(`/cadastros/fichas/${copia.id}`);
+              },
+            })
+          }
+        />
+      )}
 
       {confirmar && (
         <Confirmacao

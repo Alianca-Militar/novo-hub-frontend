@@ -144,6 +144,19 @@ export interface Ficha {
   totais: TotaisFicha;
   /** Pode ver custos (módulo Custos)? Sem isso, preços e custos vêm null. */
   ve_custos: boolean;
+  /** Ficha de um conjunto ou de um subproduto: as fichas do conjunto, uma aba para cada. */
+  conjunto: {
+    /** Esta é a ficha do conjunto (sem partes do corte nem roteiro). */
+    e_conjunto: boolean;
+    abas: {
+      referencia: number;
+      codigo: string;
+      rotulo: string;
+      ficha: number | null;
+      status: StatusFicha | null;
+      status_rotulo: string;
+    }[];
+  } | null;
 }
 
 export type DadosFicha = Pick<
@@ -212,6 +225,15 @@ export function useCriarFicha() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (referencia: number) => api.post<Ficha>("/cadastros/fichas/", { referencia }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
+  });
+}
+
+/** Copia a ficha para uma referência sem ficha (a cópia nasce em rascunho). */
+export function useCopiarFicha(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (referencia: number) => api.post<Ficha>(`/cadastros/fichas/${id}/copiar/`, { referencia }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
   });
 }

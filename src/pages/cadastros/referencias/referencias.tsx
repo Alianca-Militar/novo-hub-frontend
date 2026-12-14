@@ -109,6 +109,12 @@ export function Referencias() {
                 <td>
                   <strong className="codigo">{r.codigo}</strong>
                   <span className="descricao">{r.descricao}</span>
+                  {r.subprodutos > 0 && <span className="etiqueta">Conjunto</span>}
+                  {r.mae_codigo && (
+                    <small className="subgrupo">
+                      {r.posicao_rotulo} do conjunto {r.mae_codigo}
+                    </small>
+                  )}
                 </td>
                 <td>
                   {r.grupo && <small className="subgrupo">{r.grupo}</small>}

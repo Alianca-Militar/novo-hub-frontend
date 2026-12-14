@@ -5,7 +5,6 @@ import { Link, useNavigate } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
 import { Busca } from "@/components/busca/busca";
-import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
 import { Paginacao } from "@/components/paginacao/paginacao";
 
 import {
@@ -15,9 +14,9 @@ import {
   STATUS_FICHA,
   useCriarFicha,
   useFichas,
-  useReferenciasSemFicha,
   type FiltrosFichas,
 } from "./fichas_api";
+import { JanelaReferenciaSemFicha } from "./janela_referencia";
 
 import "./fichas.css";
 
@@ -141,54 +140,16 @@ export function Fichas() {
 
 /** Escolhe uma referência ainda sem ficha técnica e cria a ficha (em rascunho). */
 function JanelaNovaFicha({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (id: number) => void }) {
-  const [busca, setBusca] = useState("");
-  const buscaAdiada = useDeferredValue(busca);
-  const { data: referencias, isPending, isFetching } = useReferenciasSemFicha(buscaAdiada, true);
-  const [escolhida, setEscolhida] = useState<number | null>(null);
   const criar = useCriarFicha();
-  const [faltaEscolher, setFaltaEscolher] = useState(false);
-  const erro = criar.error ? mensagemDeErro(criar.error) : faltaEscolher ? "Escolha a referência." : null;
-
   return (
-    <JanelaFormulario
-      aberta
+    <JanelaReferenciaSemFicha
       titulo="Nova ficha técnica"
       textoSalvar="Criar ficha"
+      ajuda="Escolha a referência. Só aparecem as referências ativas que ainda não têm ficha técnica."
       processando={criar.isPending}
-      erro={erro}
+      erro={criar.error ? mensagemDeErro(criar.error) : null}
       aoFechar={aoFechar}
-      aoSalvar={() => {
-        if (escolhida === null) setFaltaEscolher(true);
-        else criar.mutate(escolhida, { onSuccess: (ficha) => aoCriar(ficha.id) });
-      }}
-    >
-      <p className="ajuda-janela">
-        Escolha a referência. Só aparecem as referências ativas que ainda não têm ficha técnica.
-      </p>
-      <Busca valor={busca} aoMudar={setBusca} placeholder="Buscar por código ou nome" />
-      <div className={`lista-referencias${isFetching ? " atualizando" : ""}`} role="radiogroup">
-        {isPending && <p className="vazio">Carregando…</p>}
-        {referencias?.length === 0 && (
-          <p className="vazio">
-            {busca ? "Nenhuma referência sem ficha com essa busca." : "Todas as referências já têm ficha."}
-          </p>
-        )}
-        {referencias?.map((r) => (
-          <label key={r.id} className={escolhida === r.id ? "escolhida" : ""}>
-            <input
-              type="radio"
-              name="referencia"
-              checked={escolhida === r.id}
-              onChange={() => setEscolhida(r.id)}
-            />
-            <strong>{r.codigo}</strong>
-            <span>{r.descricao}</span>
-          </label>
-        ))}
-      </div>
-      {referencias?.length === 200 && (
-        <span className="ajuda">Mostrando as 200 primeiras. Use a busca para achar a referência.</span>
-      )}
-    </JanelaFormulario>
+      aoEscolher={(referencia) => criar.mutate(referencia, { onSuccess: (ficha) => aoCriar(ficha.id) })}
+    />
   );
 }

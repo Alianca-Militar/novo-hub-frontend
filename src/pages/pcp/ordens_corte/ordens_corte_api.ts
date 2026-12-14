@@ -92,7 +92,39 @@ export interface ReferenciaOc {
   partes: ParteCorte[];
 }
 
+/** Uma linha do pedido de uma OC de conjunto: o SKU do conjunto e as peças de cima e de baixo. */
+export interface PedidoConjuntoOc {
+  produto: string;
+  descricao: string;
+  ean: string;
+  cor: string;
+  tamanho: string;
+  quantidade: number;
+  cima: { codigo: string; tamanho: string } | null;
+  baixo: { codigo: string; tamanho: string } | null;
+}
+
+/** OC de conjunto: pedida em conjuntos; os itens a cortar são dos subprodutos (somados). */
+export interface ConjuntoOc {
+  id: number;
+  codigo: string;
+  descricao: string;
+  conjuntos: number;
+  pedido: PedidoConjuntoOc[];
+}
+
+/** Referência na busca da nova OC. `conjunto`: é a referência de um conjunto (a OC só pode ter ela). */
+export interface ReferenciaParaOc {
+  id: number;
+  codigo: string;
+  descricao: string;
+  conjunto: boolean;
+  mae_codigo: string | null;
+}
+
 export interface OrdemCorteDetalhe extends OrdemCorte {
+  /** OC de conjunto (null: OC comum). */
+  conjunto: ConjuntoOc | null;
   referencias: ReferenciaOc[];
   /** Na ordem da OC: referência, cor, tamanho (a posição vai no código das etiquetas). */
   itens: ItemOc[];
@@ -166,7 +198,7 @@ export function useReferenciasOc(busca: string) {
   return useQuery({
     queryKey: [...CHAVE, "referencias", query],
     queryFn: ({ signal }) =>
-      api.get<{ id: number; codigo: string; descricao: string }[]>(`/producao/ocs/referencias/${query}`, {
+      api.get<ReferenciaParaOc[]>(`/producao/ocs/referencias/${query}`, {
         sinal: signal,
       }),
     placeholderData: keepPreviousData,

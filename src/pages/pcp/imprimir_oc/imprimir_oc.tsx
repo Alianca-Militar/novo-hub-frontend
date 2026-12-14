@@ -62,6 +62,11 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
       <header>
         <div>
           <h1>Ordem de Corte</h1>
+          {oc.conjunto && (
+            <p className="referencia">
+              Conjunto {oc.conjunto.codigo} · {oc.conjunto.descricao} · {oc.conjunto.conjuntos} conjuntos
+            </p>
+          )}
           {oc.referencias.map((r) => (
             <p key={r.id} className="referencia">
               {r.codigo} · {r.descricao}
@@ -98,6 +103,33 @@ function FolhaOc({ oc }: { oc: OrdemCorteDetalhe }) {
           <dd>{oc.observacoes || "—"}</dd>
         </div>
       </dl>
+
+      {oc.conjunto && (
+        <table className="pedido-conjunto">
+          <thead>
+            <tr>
+              <th>Conjunto</th>
+              <th>Cor</th>
+              <th>Tam.</th>
+              <th className="numero">Qtd</th>
+              <th>Parte de cima</th>
+              <th>Parte de baixo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {oc.conjunto.pedido.map((p) => (
+              <tr key={p.produto}>
+                <td>{p.produto}</td>
+                <td>{p.cor || "—"}</td>
+                <td>{p.tamanho || "—"}</td>
+                <td className="numero">{p.quantidade}</td>
+                <td>{p.cima ? `${p.cima.codigo} (${p.cima.tamanho})` : "—"}</td>
+                <td>{p.baixo ? `${p.baixo.codigo} (${p.baixo.tamanho})` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       <table>
         <thead>

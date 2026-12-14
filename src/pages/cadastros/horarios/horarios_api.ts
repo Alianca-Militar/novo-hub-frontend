@@ -12,7 +12,12 @@ export interface FaixaHorario {
   dia_rotulo: string;
   inicio: string; // "07:00"
   fim: string;
+  /** Duração da faixa. */
   minutos: number;
+  /** Produtiva: a duração menos as pausas que ficam dentro dela (é o que a meta usa). Pausa: = minutos. */
+  minutos_uteis: number;
+  /** Pausa dentro de uma faixa produtiva: o id dela. */
+  dentro_de: number | null;
   tipo: TipoFaixa;
   tipo_rotulo: string;
   descricao: string;

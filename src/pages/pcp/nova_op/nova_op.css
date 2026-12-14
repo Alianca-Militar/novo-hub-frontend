@@ -210,3 +210,16 @@
     color: var(--cor-texto-suave);
   }
 }
+
+/* OC de conjunto: as duas OPs (cima e baixo) são geradas juntas. */
+.pagina-nova-op .oc-conjunto {
+  .cabecalho-oc {
+    cursor: default;
+  }
+
+  .acoes-conjunto {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--espaco-2) var(--espaco-4) var(--espaco-4);
+  }
+}

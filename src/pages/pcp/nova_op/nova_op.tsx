@@ -8,6 +8,7 @@ import { JanelaFormulario } from "@/components/janela_formulario/janela_formular
 import {
   DESTINOS,
   useGerarOp,
+  useGerarOpsConjunto,
   useItensDisponiveis,
   type DestinoOp,
   type ItemDisponivel,
@@ -96,6 +97,7 @@ export function NovaOp() {
 
       <div className="ocs">
         {ocs?.map((oc) => {
+          if (oc.conjunto) return <OcDeConjunto key={oc.id} oc={oc} />;
           const aberta = !fechadas.has(oc.id);
           // OC sem nenhum item da referência da OP em montagem fica apagada.
           const outraReferencia =
@@ -249,5 +251,106 @@ export function NovaOp() {
         </div>
       </JanelaFormulario>
     </div>
+  );
+}
+
+const PARTES = [
+  { posicao: "cima", rotulo: "Parte de cima" },
+  { posicao: "baixo", rotulo: "Parte de baixo" },
+] as const;
+
+/**
+ * OC de conjunto: as duas OPs (parte de cima e de baixo) nascem juntas, ligadas como irmãs. Cada uma tem o
+ * seu destino (ex.: casaco interno e calça no outsourcing).
+ */
+function OcDeConjunto({ oc }: { oc: OcDisponivel }) {
+  const navegar = useNavigate();
+  const gerar = useGerarOpsConjunto();
+  const [aberta, setAberta] = useState(false);
+  const [destinos, setDestinos] = useState<{ cima: DestinoOp; baixo: DestinoOp }>({
+    cima: "interno",
+    baixo: "interno",
+  });
+  const [observacoes, setObservacoes] = useState("");
+  const parte = (posicao: "cima" | "baixo") => oc.itens.filter((i) => i.posicao === posicao);
+  const pecas = (posicao: "cima" | "baixo") => parte(posicao).reduce((soma, i) => soma + i.cortada, 0);
+
+  return (
+    <section className="cartao oc oc-conjunto">
+      <div className="cabecalho-oc">
+        <strong>{oc.codigo}</strong>
+        <span>
+          Conjunto {oc.conjunto?.codigo} · {oc.conjunto?.descricao}
+        </span>
+        <small>{new Date(oc.conferida_em).toLocaleDateString("pt-BR")}</small>
+      </div>
+      <ul>
+        {PARTES.map(({ posicao, rotulo: nome }) => (
+          <li key={posicao}>
+            <div>
+              <strong>
+                {nome} · {parte(posicao)[0]?.referencia_codigo}
+              </strong>
+              <span>{parte(posicao)[0]?.descricao}</span>
+              <small>{parte(posicao).map(rotulo).join(", ")}</small>
+            </div>
+            <b className="quantidade">{pecas(posicao)} un</b>
+          </li>
+        ))}
+      </ul>
+      <div className="acoes-conjunto">
+        <button className="botao botao-primario botao-pequeno" onClick={() => setAberta(true)}>
+          Gerar as 2 OPs do conjunto
+        </button>
+      </div>
+
+      <JanelaFormulario
+        aberta={aberta}
+        titulo={`OPs do conjunto ${oc.conjunto?.codigo ?? ""}`}
+        textoSalvar="Gerar as 2 OPs"
+        processando={gerar.isPending}
+        erro={gerar.error ? mensagemDeErro(gerar.error) : null}
+        aoSalvar={() =>
+          gerar.mutate({ oc: oc.id, destinos, observacoes }, { onSuccess: () => navegar("/pcp/ops") })
+        }
+        aoFechar={() => setAberta(false)}
+      >
+        <div className="janela-op">
+          <p className="ajuda">
+            Uma OP para cada parte, ligadas como irmãs. Cada uma segue o seu caminho; a embalagem junta as
+            duas no conjunto.
+          </p>
+          {PARTES.map(({ posicao, rotulo: nome }) => (
+            <fieldset key={posicao} className="destino">
+              <legend>
+                {nome} ({parte(posicao)[0]?.referencia_codigo} · {pecas(posicao)} peças)
+              </legend>
+              {DESTINOS.map((d) => (
+                <label key={d.valor}>
+                  <input
+                    type="radio"
+                    name={`destino-${posicao}`}
+                    checked={destinos[posicao] === d.valor}
+                    onChange={() => setDestinos((atual) => ({ ...atual, [posicao]: d.valor }))}
+                  />
+                  {d.rotulo}
+                </label>
+              ))}
+            </fieldset>
+          ))}
+          <div className="campo">
+            <label htmlFor={`op-obs-${oc.id}`}>
+              Observações <span className="opcional">(opcional, vai nas duas)</span>
+            </label>
+            <input
+              id={`op-obs-${oc.id}`}
+              maxLength={300}
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+            />
+          </div>
+        </div>
+      </JanelaFormulario>
+    </section>
   );
 }

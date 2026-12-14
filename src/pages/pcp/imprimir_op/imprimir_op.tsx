@@ -73,6 +73,14 @@ function FolhaOp({ op }: { op: OrdemProducaoDetalhe }) {
             Família: {op.referencia_codigo} · {op.referencia_descricao} ({op.itens.length}{" "}
             {op.itens.length === 1 ? "item" : "itens"})
           </p>
+          {op.conjunto && (
+            <p className="referencia">
+              Conjunto {op.conjunto.codigo} · {op.conjunto.posicao_rotulo}
+              {op.conjunto.irmas
+                .map((i) => ` · irmã ${i.codigo} (${i.posicao_rotulo.toLowerCase()})`)
+                .join("")}
+            </p>
+          )}
         </div>
         <div className="codigo-oc">
           <div className="barras">

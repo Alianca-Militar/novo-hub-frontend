@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { api } from "@/api";
 
-import type { Pagina, Produto } from "../produtos/produtos_api";
+import type { Pagina, Posicao, Produto } from "../produtos/produtos_api";
 
 export type Genero = "" | "masculino" | "feminino" | "unissex" | "infantil";
 
@@ -11,6 +11,13 @@ export interface ReferenciaResumo {
   id: number;
   codigo: string;
   descricao: string;
+  /** Subproduto: id e código da referência do conjunto (mãe). */
+  mae: number | null;
+  mae_codigo: string | null;
+  posicao: Posicao | "";
+  posicao_rotulo: string;
+  /** Quantos subprodutos tem (> 0: é a referência de um conjunto). */
+  subprodutos: number;
   /** Link temporário da foto (vazio = sem foto). */
   foto_url: string;
   grupo: string | null;
@@ -49,8 +56,37 @@ export interface Referencia {
   observacoes: string;
   ativo: boolean;
   produtos: Produto[];
+  /** Conjunto a que a referência pertence (null: referência comum). */
+  conjunto: Conjunto | null;
   criado_em: string;
   atualizado_em: string;
+}
+
+export interface RefConjunto {
+  id: number;
+  codigo: string;
+  descricao: string;
+  posicao: Posicao | "";
+  posicao_rotulo: string;
+  letra: string;
+}
+
+export interface SkuConjunto {
+  id: number;
+  codigo: string;
+  cor: string | null;
+  tamanho: string | null;
+}
+
+/** Conjunto: a mãe, os subprodutos e (só na mãe) de que SKUs é feito cada SKU do conjunto. */
+export interface Conjunto {
+  mae: RefConjunto;
+  subprodutos: RefConjunto[];
+  composicao: {
+    linhas: { conjunto: SkuConjunto; cima: SkuConjunto | null; baixo: SkuConjunto | null; manual: boolean }[];
+    opcoes_cima: SkuConjunto[];
+    opcoes_baixo: SkuConjunto[];
+  } | null;
 }
 
 export interface ItemGrade {
@@ -188,5 +224,15 @@ export function useDesvincular(id: number) {
       void queryClient.invalidateQueries({ queryKey: [...CHAVE, "lista"] });
       void queryClient.invalidateQueries({ queryKey: ["cadastros", "produtos"] });
     },
+  });
+}
+
+/** Escolhe na mão os SKUs de um SKU do conjunto (cima e baixo nulos: volta para a regra automática). */
+export function useComposicao(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: { produto: number; cima: number | null; baixo: number | null }) =>
+      api.post<Referencia>(`/cadastros/referencias/${id}/composicao/`, dados),
+    onSuccess: (referencia) => queryClient.setQueryData([...CHAVE, id], referencia),
   });
 }

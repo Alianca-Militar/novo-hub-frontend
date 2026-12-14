@@ -103,6 +103,7 @@ export function OcPagina() {
         </dl>
       </section>
 
+      {oc.conjunto && <PedidoConjunto oc={oc} />}
       <Grade oc={oc} />
       <Pacotes oc={oc} editavel={pode("editar")} />
 
@@ -138,6 +139,49 @@ export function OcPagina() {
         <p>O corte não vai mais conseguir iniciar esta OC. A OC continua no histórico como cancelada.</p>
       </Confirmacao>
     </div>
+  );
+}
+
+/** OC de conjunto: o pedido em conjuntos e de que peças cada um é feito (o que o corte corta está na grade). */
+function PedidoConjunto({ oc }: { oc: OrdemCorteDetalhe }) {
+  const conjunto = oc.conjunto;
+  if (!conjunto) return null;
+  return (
+    <section className="cartao bloco">
+      <h2>
+        Pedido do conjunto {conjunto.codigo} <span>· {conjunto.conjuntos} conjuntos</span>
+      </h2>
+      <p className="ajuda">
+        {conjunto.descricao}. O corte corta as peças separadas e somadas (grade abaixo); a embalagem forma os
+        conjuntos.
+      </p>
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>SKU do conjunto</th>
+              <th>Cor</th>
+              <th>Tamanho</th>
+              <th className="numero">Conjuntos</th>
+              <th>Parte de cima</th>
+              <th>Parte de baixo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {conjunto.pedido.map((p) => (
+              <tr key={p.produto}>
+                <td>{p.produto}</td>
+                <td>{p.cor || "—"}</td>
+                <td>{p.tamanho || "—"}</td>
+                <td className="numero">{p.quantidade}</td>
+                <td>{p.cima ? `${p.cima.codigo} (${p.cima.tamanho})` : "—"}</td>
+                <td>{p.baixo ? `${p.baixo.codigo} (${p.baixo.tamanho})` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

@@ -18,6 +18,7 @@ import {
   useSituacaoSap,
   useVincular,
   type FiltrosProdutos,
+  type Posicao,
   type Produto,
 } from "./produtos_api";
 
@@ -275,10 +276,14 @@ function descricaoComum(produtos: Produto[]): string {
   return prefixo.replace(/\s+TAM(ANHO)?\.?(\s.*)?$/i, "").trim();
 }
 
-/** Erros da referência nova vêm aninhados: {"nova": {"descricao": ["..."]}}. */
+/** Erros da referência nova vêm aninhados: {"nova": {"descricao": ["..."]}} (ou em "subproduto"). */
 function errosDaNova(erro: unknown): Record<string, string> {
   if (!(erro instanceof ErroApi) || erro.status !== 400) return {};
-  const nova = (erro.dados as { nova?: Record<string, string[]> } | null)?.nova;
+  const dados = erro.dados as {
+    nova?: Record<string, string[]>;
+    subproduto?: Record<string, string[]>;
+  } | null;
+  const nova = dados?.nova ?? dados?.subproduto;
   if (!nova || typeof nova !== "object") return {};
   return Object.fromEntries(Object.entries(nova).map(([campo, msgs]) => [campo, [msgs].flat().join(" ")]));
 }
@@ -292,7 +297,8 @@ interface PropsJanelaVincular {
 
 function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJanelaVincular) {
   const navegar = useNavigate();
-  const [modo, setModo] = useState<"existente" | "nova">("existente");
+  const [modo, setModo] = useState<"existente" | "nova" | "subproduto">("existente");
+  const [posicao, setPosicao] = useState<Posicao>("cima");
   const [busca, setBusca] = useState("");
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const sugestao = descricaoComum(produtos);
@@ -314,15 +320,32 @@ function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJane
   const erroGeral =
     erroProdutos ??
     (vincular.error && Object.keys(errosNova).length === 0 ? mensagemDeErro(vincular.error) : null) ??
-    (semEscolha && modo === "existente" && escolhida === null ? "Escolha a referência na lista." : null);
+    (semEscolha && modo !== "nova" && escolhida === null
+      ? modo === "subproduto"
+        ? "Escolha a referência do conjunto na lista."
+        : "Escolha a referência na lista."
+      : null);
+  // Subproduto de subproduto não existe: na escolha da mãe só aparecem referências que não são subprodutos.
+  const lista = (referencias?.results ?? []).filter((r) => modo !== "subproduto" || r.mae === null);
+  const mae = lista.find((r) => r.id === escolhida);
+
+  function trocarModo(novo: typeof modo) {
+    setModo(novo);
+    setEscolhida(null);
+    setSemEscolha(false);
+  }
 
   function salvar() {
-    if (modo === "existente" && escolhida === null) {
+    if (modo !== "nova" && escolhida === null) {
       setSemEscolha(true);
       return;
     }
     const destino =
-      modo === "existente" ? { referencia: escolhida as number } : { nova: { descricao: descricaoNova } };
+      modo === "existente"
+        ? { referencia: escolhida as number }
+        : modo === "subproduto"
+          ? { subproduto: { mae: escolhida as number, posicao, descricao: descricaoNova } }
+          : { nova: { descricao: descricaoNova } };
     vincular.mutate(
       { produtos: produtos.map((p) => p.id), destino },
       {
@@ -338,7 +361,13 @@ function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJane
     <JanelaFormulario
       aberta
       titulo={`Salvar ${produtos.length} ${produtos.length === 1 ? "SKU" : "SKUs"} em uma referência`}
-      textoSalvar={modo === "nova" ? "Criar referência" : "Salvar na referência"}
+      textoSalvar={
+        modo === "nova"
+          ? "Criar referência"
+          : modo === "subproduto"
+            ? "Gerar subproduto"
+            : "Salvar na referência"
+      }
       processando={vincular.isPending}
       erro={erroGeral}
       aoSalvar={salvar}
@@ -355,7 +384,7 @@ function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJane
 
       <div className="vincular-modo" role="radiogroup" aria-label="Referência">
         <label className={modo === "existente" ? "ativo" : ""}>
-          <input type="radio" checked={modo === "existente"} onChange={() => setModo("existente")} />
+          <input type="radio" checked={modo === "existente"} onChange={() => trocarModo("existente")} />
           Referência que já existe
         </label>
         <label
@@ -366,17 +395,37 @@ function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJane
             type="radio"
             checked={modo === "nova"}
             disabled={!podeCriar}
-            onChange={() => setModo("nova")}
+            onChange={() => trocarModo("nova")}
           />
           Nova referência
         </label>
+        <label
+          className={modo === "subproduto" ? "ativo" : ""}
+          title={podeCriar ? undefined : "Sem permissão para criar"}
+        >
+          <input
+            type="radio"
+            checked={modo === "subproduto"}
+            disabled={!podeCriar}
+            onChange={() => trocarModo("subproduto")}
+          />
+          Subproduto de um conjunto
+        </label>
       </div>
 
-      {modo === "existente" ? (
+      {modo !== "nova" ? (
         <div className="vincular-existente">
-          <Busca valor={busca} aoMudar={setBusca} placeholder="Buscar referência por código ou descrição" />
+          <Busca
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder={
+              modo === "subproduto"
+                ? "Buscar a referência do conjunto (ex.: 50000)"
+                : "Buscar referência por código ou descrição"
+            }
+          />
           <ul className={`lista-referencias${isFetching ? " atualizando" : ""}`}>
-            {referencias?.results.slice(0, 8).map((r) => (
+            {lista.slice(0, 8).map((r) => (
               <li key={r.id}>
                 <label className={escolhida === r.id ? "escolhida" : ""}>
                   <input
@@ -399,7 +448,38 @@ function JanelaVincular({ produtos, podeCriar, aoFechar, aoVincular }: PropsJane
               </li>
             )}
           </ul>
-          <span className="ajuda">Ex.: SKUs de uma cor nova de um modelo que já está cadastrado.</span>
+          {modo === "existente" ? (
+            <span className="ajuda">Ex.: SKUs de uma cor nova de um modelo que já está cadastrado.</span>
+          ) : (
+            <>
+              <div className="vincular-modo" role="radiogroup" aria-label="Posição no conjunto">
+                <label className={posicao === "cima" ? "ativo" : ""}>
+                  <input type="radio" checked={posicao === "cima"} onChange={() => setPosicao("cima")} />
+                  Parte de cima (ex.: casaco)
+                </label>
+                <label className={posicao === "baixo" ? "ativo" : ""}>
+                  <input type="radio" checked={posicao === "baixo"} onChange={() => setPosicao("baixo")} />
+                  Parte de baixo (ex.: calça)
+                </label>
+              </div>
+              <div className="campo">
+                <label htmlFor="sub-descricao">Descrição do subproduto</label>
+                <input
+                  id="sub-descricao"
+                  maxLength={150}
+                  value={descricaoNova}
+                  onChange={(e) => setDescricaoNova(e.target.value)}
+                  aria-invalid={errosNova.descricao ? true : undefined}
+                />
+                <span className="ajuda">
+                  {mae
+                    ? `Código: ${mae.codigo}${String.fromCharCode(65 + mae.subprodutos)} (o do conjunto + a próxima letra).`
+                    : "Código: o do conjunto + a próxima letra (A, B…)."}{" "}
+                  Os SKUs do conjunto (tamanho "G/44") são ligados sozinhos aos de cima (G) e de baixo (44).
+                </span>
+              </div>
+            </>
+          )}
         </div>
       ) : (
         <>

@@ -148,6 +148,7 @@ function Card({ card, agora }: { card: CardKanban; agora: number }) {
       <p className="produto">
         <b>{card.referencia}</b> {card.descricao}
       </p>
+      {card.conjunto && <p className="conjunto">{card.conjunto}</p>}
       <div className="rodape">
         <span className="estado">
           {ROTULO_ESTADO[card.estado]}

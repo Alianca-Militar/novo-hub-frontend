@@ -53,6 +53,26 @@ export interface OrdemProducao {
   criada_por: string | null;
   iniciada_em: string | null;
   finalizada_em: string | null;
+  /** OP de um subproduto de conjunto: o conjunto e onde estão as irmãs (null: OP comum). */
+  conjunto: ConjuntoOp | null;
+}
+
+export interface ConjuntoOp {
+  codigo: string;
+  descricao: string;
+  /** OC do conjunto. */
+  oc: string;
+  posicao: "cima" | "baixo";
+  posicao_rotulo: string;
+  irmas: {
+    id: number;
+    codigo: string;
+    referencia: string;
+    posicao_rotulo: string;
+    status_rotulo: string;
+    destino_rotulo: string;
+    setor: string | null;
+  }[];
 }
 
 export interface ItemOp {
@@ -119,6 +139,8 @@ export interface OcDisponivel {
   referencia_codigo: string;
   referencia_descricao: string;
   conferida_em: string;
+  /** OC de conjunto: as OPs da parte de cima e da de baixo são geradas juntas. */
+  conjunto: { codigo: string; descricao: string } | null;
   itens: ItemDisponivel[];
 }
 
@@ -131,6 +153,8 @@ export interface ItemDisponivel {
   cor: string | null;
   tamanho: string | null;
   cortada: number;
+  /** Item de OC de conjunto: de que parte é ("" nas OCs comuns). */
+  posicao: "cima" | "baixo" | "";
 }
 
 export interface FiltrosOps {
@@ -167,6 +191,19 @@ export function useGerarOp() {
   return useMutation({
     mutationFn: (dados: { itens: number[]; destino: DestinoOp; observacoes: string }) =>
       api.post<OrdemProducao>("/producao/ops/", dados),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["producao"] }),
+  });
+}
+
+/** OC de conjunto: gera as duas OPs irmãs (parte de cima e de baixo), cada uma com o seu destino. */
+export function useGerarOpsConjunto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: {
+      oc: number;
+      destinos: { cima: DestinoOp; baixo: DestinoOp };
+      observacoes: string;
+    }) => api.post<OrdemProducao[]>("/producao/ops/conjunto/", dados),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["producao"] }),
   });
 }

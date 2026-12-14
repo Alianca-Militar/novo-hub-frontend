@@ -1,7 +1,7 @@
 import { ErroApi, errosDosCampos, mensagemDeErro } from "@/shared";
 import { ArrowLeft, Copy, History, ImagePlus, Plus, Trash2, Unlink } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
+import { Link, NavLink, useParams } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
 import { useSessao } from "@/auth/use_sessao";
@@ -9,6 +9,7 @@ import { Confirmacao } from "@/components/confirmacao/confirmacao";
 import { Interruptor } from "@/components/interruptor/interruptor";
 
 import {
+  useComposicao,
   useDesvincular,
   useEnviarFoto,
   useOpcoesProduto,
@@ -16,8 +17,10 @@ import {
   useRemoverFoto,
   useSalvarReferencia,
   type DadosReferencia,
+  type Conjunto,
   type Genero,
   type Referencia,
+  type SkuConjunto,
 } from "../referencias_api";
 
 import "./referencia.css";
@@ -42,6 +45,14 @@ const TAMANHOS_LETRA = [
 ];
 
 function compararTamanhos(a: string, b: string): number {
+  // Tamanho de conjunto ("G/44"): depois dos simples, pela parte de cima e depois a de baixo.
+  if (a.includes("/") || b.includes("/")) {
+    if (!a.includes("/")) return -1;
+    if (!b.includes("/")) return 1;
+    const [a1, a2 = ""] = a.split("/");
+    const [b1, b2 = ""] = b.split("/");
+    return compararTamanhos(a1, b1) || compararTamanhos(a2, b2);
+  }
   const chave = (t: string): [number, number, string] => {
     const numero = Number(t.replace(",", "."));
     if (t !== "" && !Number.isNaN(numero)) return [0, numero, t];
@@ -221,6 +232,8 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
           </Link>
         )}
       </div>
+
+      {referencia.conjunto && <AbasConjunto conjunto={referencia.conjunto} />}
 
       <form onSubmit={enviar} noValidate>
         <section className="cartao bloco">
@@ -557,6 +570,10 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
         )}
       </form>
 
+      {referencia.conjunto?.composicao && (
+        <ComposicaoConjunto referencia={referencia} podeEditar={podeEditar} />
+      )}
+
       <Confirmacao
         aberta={confirmarDesvincular}
         titulo="Desvincular SKUs"
@@ -717,6 +734,146 @@ function PreviaGrade({ referencia, grade }: { referencia: Referencia; grade: Gra
                     </td>
                   );
                 })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** Conjunto: uma aba para a referência do conjunto e uma para cada subproduto (cada aba é a sua referência). */
+function AbasConjunto({ conjunto }: { conjunto: Conjunto }) {
+  const abas = [
+    { ...conjunto.mae, rotulo: `Conjunto ${conjunto.mae.codigo}` },
+    ...conjunto.subprodutos.map((s) => ({
+      ...s,
+      rotulo: `${s.letra} – ${s.posicao_rotulo} · ${s.codigo}`,
+    })),
+  ];
+  return (
+    <nav className="abas-conjunto" aria-label="Referências do conjunto">
+      {abas.map((aba) => (
+        <NavLink key={aba.id} to={`/cadastros/referencias/${aba.id}`} title={aba.descricao} end>
+          {aba.rotulo}
+        </NavLink>
+      ))}
+      {conjunto.subprodutos.length < 2 && (
+        <Link
+          className="aba-falta"
+          to="/cadastros/produtos"
+          title="Selecione os SKUs e use 'Subproduto de um conjunto'"
+        >
+          + {conjunto.subprodutos.some((s) => s.posicao === "cima") ? "parte de baixo" : "parte de cima"}
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+const rotuloSku = (s: SkuConjunto | null) =>
+  s ? `${s.codigo} · ${[s.cor, s.tamanho].filter(Boolean).join(" ") || "sem cor/tamanho"}` : "";
+
+/**
+ * De que é feito cada SKU do conjunto: o SKU de cima e o de baixo. Montado sozinho pelo tamanho ("G/44": G em
+ * cima, 44 embaixo, mesma cor); dá para trocar na mão quando a regra não acerta.
+ */
+function ComposicaoConjunto({ referencia, podeEditar }: { referencia: Referencia; podeEditar: boolean }) {
+  const composicao = referencia.conjunto?.composicao;
+  const salvar = useComposicao(referencia.id);
+  if (!composicao) return null;
+  const pendentes = composicao.linhas.filter((l) => !l.cima || !l.baixo).length;
+
+  function escolher(
+    produto: number,
+    atual: { cima: SkuConjunto | null; baixo: SkuConjunto | null },
+    campo: "cima" | "baixo",
+    valor: string,
+  ) {
+    const novo = {
+      cima: atual.cima?.id ?? null,
+      baixo: atual.baixo?.id ?? null,
+      [campo]: valor ? Number(valor) : null,
+    };
+    salvar.mutate({ produto, ...novo });
+  }
+
+  return (
+    <section className="cartao bloco composicao-conjunto">
+      <div className="titulo-bloco">
+        <h2>
+          Composição do conjunto <span>· {composicao.linhas.length} SKUs</span>
+        </h2>
+        {pendentes > 0 && (
+          <span className="etiqueta destaque">
+            {pendentes} {pendentes === 1 ? "SKU sem par" : "SKUs sem par"}
+          </span>
+        )}
+      </div>
+      <p className="ajuda-bloco">
+        Cada SKU do conjunto é feito de 1 peça de cima e 1 de baixo. O HUB liga sozinho pelo tamanho ("G/44" =
+        G em cima e 44 embaixo, mesma cor). Se não acertar, escolha na mão; "Automático" volta para a regra.
+      </p>
+      {salvar.error && (
+        <div className="alerta-erro" role="alert">
+          {mensagemDeErro(salvar.error)}
+        </div>
+      )}
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>SKU do conjunto</th>
+              <th>Parte de cima</th>
+              <th>Parte de baixo</th>
+              <th aria-label="Situação" />
+            </tr>
+          </thead>
+          <tbody>
+            {composicao.linhas.map((l) => (
+              <tr key={l.conjunto.id}>
+                <td>{rotuloSku(l.conjunto)}</td>
+                {(["cima", "baixo"] as const).map((campo) => (
+                  <td key={campo} className={l[campo] ? "" : "sem-par"}>
+                    {podeEditar ? (
+                      <select
+                        aria-label={`${campo === "cima" ? "Parte de cima" : "Parte de baixo"} de ${l.conjunto.codigo}`}
+                        value={l[campo]?.id ?? ""}
+                        disabled={salvar.isPending}
+                        onChange={(e) => escolher(l.conjunto.id, l, campo, e.target.value)}
+                      >
+                        <option value="">— sem par —</option>
+                        {(campo === "cima" ? composicao.opcoes_cima : composicao.opcoes_baixo).map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {rotuloSku(o)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      rotuloSku(l[campo]) || "— sem par —"
+                    )}
+                  </td>
+                ))}
+                <td>
+                  {l.manual ? (
+                    <span className="manual">
+                      Na mão{" "}
+                      {podeEditar && (
+                        <button
+                          type="button"
+                          className="botao-link"
+                          disabled={salvar.isPending}
+                          onClick={() => salvar.mutate({ produto: l.conjunto.id, cima: null, baixo: null })}
+                        >
+                          Automático
+                        </button>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="automatico">Automático</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
