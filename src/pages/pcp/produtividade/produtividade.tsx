@@ -8,6 +8,7 @@ import {
   useProdutividadeEmbalagem,
   useProdutividadeProducao,
   type ProdutividadeEmbalagem,
+  type ProdutividadeProducao,
 } from "./produtividade_api";
 
 import "./produtividade.css";
@@ -18,7 +19,8 @@ const diaMes = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 const porHora = (valor: number | null) => (valor === null ? "—" : valor.toLocaleString("pt-BR"));
 
 /**
- * PCP → Produtividade: produção interna por célula (apontamento hora a hora), outsourcing por facção (envios
+ * PCP → Produtividade: produção interna por célula, por dia, por hora e por linha (apontamento hora a hora),
+ * outsourcing por facção (envios
  * que voltaram) e embalagem por pessoa (bipagens de EAN). Peças por hora usa só o tempo útil (sem as pausas).
  */
 export function Produtividade() {
@@ -126,6 +128,10 @@ export function Produtividade() {
         </div>
       </section>
 
+      {interna && interna.celulas.some((c) => c.pecas > 0) && (
+        <VisoesProducao interna={interna} atualizando={producao.isFetching} />
+      )}
+
       <section className="cartao bloco">
         <h2>Outsourcing por facção</h2>
         <p className="ajuda">Envios cujo retorno foi fechado na embalagem no período.</p>
@@ -162,6 +168,123 @@ export function Produtividade() {
 
       {embalagem.data && <Embalagem dados={embalagem.data} atualizando={embalagem.isFetching} />}
     </div>
+  );
+}
+
+type Interna = ProdutividadeProducao["interna"];
+
+/** Produção interna por dia (período de mais de um dia), por hora (faixa) e por linha (subcategoria). */
+function VisoesProducao({ interna, atualizando }: { interna: Interna; atualizando: boolean }) {
+  const celulas = interna.celulas.filter((c) => c.pecas > 0);
+  return (
+    <section className={`cartao bloco${atualizando ? " atualizando" : ""}`}>
+      {interna.por_dia.length > 1 && (
+        <>
+          <h2>Produção interna por dia</h2>
+          <div className="tabela-rolagem">
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th>Dia</th>
+                  <th className="numero">Peças</th>
+                  <th className="numero">Tempo útil</th>
+                  <th className="numero">Peças/hora</th>
+                </tr>
+              </thead>
+              <tbody>
+                {interna.por_dia.map((d) => (
+                  <tr key={d.data}>
+                    <td className="hora">
+                      {new Date(`${d.data}T12:00:00`).toLocaleDateString("pt-BR", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "2-digit",
+                      })}
+                    </td>
+                    <td className="numero">{d.pecas}</td>
+                    <td className="numero">{horas(d.minutos)}</td>
+                    <td className="numero destaque">{porHora(d.pecas_hora)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <h2>Produção interna por hora</h2>
+      <p className="ajuda">
+        Peças em cada faixa do horário{interna.por_dia.length > 1 ? ", somando os dias do período" : ""}.
+      </p>
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>Faixa</th>
+              {celulas.map((c) => (
+                <th key={c.id} className="numero">
+                  {c.nome}
+                </th>
+              ))}
+              <th className="numero">Total</th>
+              <th className="numero">Peças/hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            {interna.por_faixa.map((f) => (
+              <tr key={`${f.inicio}-${f.fim}`}>
+                <td className="hora">
+                  {f.inicio}–{f.fim}
+                </td>
+                {celulas.map((c) => (
+                  <td key={c.id} className="numero">
+                    {f.celulas[String(c.id)] ?? ""}
+                  </td>
+                ))}
+                <td className="numero">{f.pecas}</td>
+                <td className="numero destaque">{porHora(f.pecas_hora)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Produção interna por linha</h2>
+      <p className="ajuda">
+        Linha = subcategoria da referência (Cadastros › Referências). Referência sem subcategoria entra em
+        &quot;Sem linha&quot;.
+      </p>
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>Linha</th>
+              {celulas.map((c) => (
+                <th key={c.id} className="numero">
+                  {c.nome}
+                </th>
+              ))}
+              <th className="numero">Total</th>
+              <th>Por referência</th>
+            </tr>
+          </thead>
+          <tbody>
+            {interna.por_linha.map((li) => (
+              <tr key={li.id ?? "sem"}>
+                <td className="codigo">{li.nome}</td>
+                {celulas.map((c) => (
+                  <td key={c.id} className="numero">
+                    {li.celulas[String(c.id)] ?? ""}
+                  </td>
+                ))}
+                <td className="numero destaque">{li.pecas}</td>
+                <td>{li.referencias.map((r) => `${r.codigo}: ${r.pecas}`).join(" · ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

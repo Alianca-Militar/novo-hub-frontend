@@ -80,6 +80,25 @@ export interface ProdutividadeProducao {
       pecas_hora: number | null;
       referencias: (ReferenciaResumo & { pecas: number })[];
     }[];
+    /** Peças e peças/hora de cada dia do período. */
+    por_dia: { data: string; pecas: number; minutos: number; pecas_hora: number | null }[];
+    /** Cada faixa (hora) somando os dias do período; `celulas`: peças por célula (id em texto). */
+    por_faixa: {
+      inicio: string;
+      fim: string;
+      pecas: number;
+      minutos: number;
+      pecas_hora: number | null;
+      celulas: Record<string, number>;
+    }[];
+    /** Linha = subcategoria da referência (id null = "Sem linha"). */
+    por_linha: {
+      id: number | null;
+      nome: string;
+      pecas: number;
+      celulas: Record<string, number>;
+      referencias: (ReferenciaResumo & { pecas: number })[];
+    }[];
   };
   outsourcing: {
     boas: number;

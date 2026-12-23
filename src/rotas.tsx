@@ -57,6 +57,7 @@ import { Pcp } from "@/pages/pcp/pcp";
 import { Apontamentos } from "@/pages/pcp/produtividade/apontamentos";
 import { Produtividade } from "@/pages/pcp/produtividade/produtividade";
 import { Romaneio } from "@/pages/pcp/romaneio/romaneio";
+import { Tempos } from "@/pages/pcp/tempos/tempos";
 import { TvKanban } from "@/pages/tv/kanban/kanban";
 import { TvProducao } from "@/pages/tv/producao/producao";
 import { TvQuiosque } from "@/pages/tv/quiosque/quiosque";
@@ -97,6 +98,7 @@ export const rotas = createBrowserRouter([
             { path: "faccoes", element: <Faccoes /> },
             { path: "apontamentos", element: <Apontamentos /> },
             { path: "produtividade", element: <Produtividade /> },
+            { path: "tempos", element: <Tempos /> },
             { path: "estoque", element: <EstoquePcp /> },
           ]),
           modulo("pcp", "pcp/envios/:id/romaneio", <Romaneio />),

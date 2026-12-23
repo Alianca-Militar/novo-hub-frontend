@@ -10,6 +10,7 @@ const ABAS = [
   { caminho: "faccoes", rotulo: "Facções" },
   { caminho: "apontamentos", rotulo: "Apontamentos" },
   { caminho: "produtividade", rotulo: "Produtividade" },
+  { caminho: "tempos", rotulo: "Tempos" },
   { caminho: "estoque", rotulo: "Estoque" },
 ];
 
