@@ -1,0 +1,60 @@
+/* TV ainda não ativada: o código grande, para ler de longe e digitar no HUB. */
+
+.tv-quiosque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--cor-marca-900);
+  color: #fff;
+  text-align: center;
+
+  .ativar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 900px;
+
+    svg {
+      color: var(--cor-marca-300);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 48px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 26px;
+      color: var(--cor-marca-200);
+    }
+
+    strong {
+      color: #fff;
+    }
+  }
+
+  .codigo {
+    margin: 24px 0 !important;
+    padding: 16px 48px;
+    border: 3px solid var(--cor-marca-400);
+    border-radius: 20px;
+    font-size: clamp(64px, 12vw, 160px) !important;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    font-variant-numeric: tabular-nums;
+    color: #fff !important;
+  }
+
+  .validade {
+    font-size: 20px !important;
+  }
+
+  .aviso {
+    font-size: 28px;
+    color: var(--cor-marca-300);
+  }
+}

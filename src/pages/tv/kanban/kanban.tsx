@@ -41,9 +41,12 @@ function duracao(minutos: number) {
   return `${Math.floor(horas / 24)}d ${horas % 24}h`;
 }
 
-/** TV → Kanban da produção: uma coluna por etapa, em tela cheia, atualizando sozinho. */
-export function TvKanban() {
-  const { data, isError, dataUpdatedAt } = useKanban();
+/**
+ * TV → Kanban da produção: uma coluna por etapa, em tela cheia, atualizando sozinho.
+ * `naTv`: aberta pela TV ativada em Cadastros → TVs (sem usuário logado).
+ */
+export function TvKanban({ naTv = false }: { naTv?: boolean }) {
+  const { data, isError, dataUpdatedAt } = useKanban(naTv);
   const agora = useAgora();
   const relogio = useAgora(1000);
   const [telaCheia, setTelaCheia] = useState(() => Boolean(document.fullscreenElement));

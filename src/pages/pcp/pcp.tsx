@@ -1,4 +1,4 @@
-import { Tv } from "lucide-react";
+import { Clock, Tv } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 
 import "./pcp.css";
@@ -22,10 +22,16 @@ export function Pcp() {
           <h1>PCP</h1>
           <p>Ordens de corte e de produção.</p>
         </div>
-        <a href="/tv/kanban" target="_blank" rel="noreferrer" className="botao botao-secundario">
-          <Tv size={16} />
-          TV do kanban
-        </a>
+        <div className="botoes-tv">
+          <a href="/tv/kanban" target="_blank" rel="noreferrer" className="botao botao-secundario">
+            <Tv size={16} />
+            TV do kanban
+          </a>
+          <a href="/tv/producao" target="_blank" rel="noreferrer" className="botao botao-secundario">
+            <Clock size={16} />
+            TV da produção
+          </a>
+        </div>
       </div>
 
       <nav className="abas" aria-label="PCP">

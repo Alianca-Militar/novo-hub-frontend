@@ -32,6 +32,7 @@ import { ReferenciaPagina } from "@/pages/cadastros/referencias/referencia/refer
 import { Referencias } from "@/pages/cadastros/referencias/referencias";
 import { Setores } from "@/pages/cadastros/setores/setores";
 import { TabelasAuxiliares } from "@/pages/cadastros/tabelas/tabelas";
+import { Tvs } from "@/pages/cadastros/tvs/tvs";
 import { Comercial } from "@/pages/comercial/comercial";
 import { DpRh } from "@/pages/dp_rh/dp_rh";
 import { NaoEncontrada } from "@/pages/erros/nao_encontrada/nao_encontrada";
@@ -57,6 +58,8 @@ import { Apontamentos } from "@/pages/pcp/produtividade/apontamentos";
 import { Produtividade } from "@/pages/pcp/produtividade/produtividade";
 import { Romaneio } from "@/pages/pcp/romaneio/romaneio";
 import { TvKanban } from "@/pages/tv/kanban/kanban";
+import { TvProducao } from "@/pages/tv/producao/producao";
+import { TvQuiosque } from "@/pages/tv/quiosque/quiosque";
 
 /** Página de um módulo: só abre para quem tem "visualizar" nele (a chave é a mesma do menu e do backend). */
 function modulo(chave: string, caminho: string, elemento: ReactNode, filhas?: RouteObject[]): RouteObject {
@@ -72,6 +75,8 @@ export const rotas = createBrowserRouter([
   { path: "/esqueci-senha", element: <EsqueciSenha /> },
   { path: "/redefinir-senha/:uid/:token", element: <RedefinirSenha /> },
   { path: "/criar-senha/:uid/:token", element: <RedefinirSenha convite /> },
+  // TV da fábrica em modo quiosque: sem login de usuário, ativada por código (Cadastros → TVs).
+  { path: "/tv", element: <TvQuiosque /> },
 
   // Logadas
   {
@@ -79,6 +84,7 @@ export const rotas = createBrowserRouter([
     children: [
       // TVs: tela cheia, sem o menu do HUB.
       modulo("pcp", "tv/kanban", <TvKanban />),
+      modulo("pcp", "tv/producao", <TvProducao />),
       {
         element: <Layout />,
         children: [
@@ -119,6 +125,7 @@ export const rotas = createBrowserRouter([
             { path: "faccionistas", element: <Faccionistas /> },
             { path: "faccionistas/:id", element: <FaccionistaPagina /> },
             { path: "precos-faccao", element: <PrecosFaccao /> },
+            { path: "tvs", element: <Tvs /> },
           ]),
           modulo("comercial", "comercial", <Comercial />),
           modulo("financeiro", "financeiro", <Financeiro />),

@@ -1,0 +1,75 @@
+.pagina-tvs {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    p {
+      flex: 1;
+      min-width: 260px;
+      margin: 0;
+      color: var(--cor-texto-suave);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .alerta-erro {
+    margin-bottom: var(--espaco-4);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .nome {
+    font-weight: 500;
+  }
+
+  .situacao {
+    color: var(--cor-texto-suave);
+
+    &.no-ar {
+      font-weight: 500;
+      color: var(--cor-sucesso, #067647);
+    }
+
+    &.no-ar::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  td.acoes {
+    white-space: nowrap;
+
+    .botao + .botao {
+      margin-left: var(--espaco-2);
+    }
+  }
+
+  tr.inativo td:not(.acoes) {
+    color: var(--cor-texto-suave);
+  }
+}
+
+/* As janelas (dialog) ficam fora da página no DOM. */
+.codigo-tv {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.dica-tv {
+  margin: 0 0 var(--espaco-3);
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+}

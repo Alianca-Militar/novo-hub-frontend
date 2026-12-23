@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/api";
 
+import { getTv } from "../tv_api";
+
 /** Espelha o KanbanView do backend (apps/producao/api/views_tv.py). */
 export type EstadoCard =
   | "aguardando"
@@ -64,11 +66,17 @@ export interface Kanban {
   colunas: ColunaKanban[];
 }
 
-/** Atualiza sozinho a cada 15 s; sem conexão, continua mostrando o último quadro. */
-export function useKanban() {
+/**
+ * Atualiza sozinho a cada 15 s; sem conexão, continua mostrando o último quadro.
+ * `naTv`: a TV em modo quiosque (token da TV, sem usuário logado).
+ */
+export function useKanban(naTv = false) {
   return useQuery({
     queryKey: ["tv", "kanban"],
-    queryFn: ({ signal }) => api.get<Kanban>("/producao/tv/kanban/", { sinal: signal }),
+    queryFn: ({ signal }) =>
+      naTv
+        ? getTv<Kanban>("/producao/tv/kanban/", signal)
+        : api.get<Kanban>("/producao/tv/kanban/", { sinal: signal }),
     refetchInterval: 15_000,
     refetchIntervalInBackground: true,
   });

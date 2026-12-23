@@ -1,0 +1,228 @@
+/* TV da produção: fundo escuro, números grandes, para ler de longe. Pensada para 1920 × 1080. */
+
+.tv-producao {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cor-marca-900);
+  color: #fff;
+  font-size: 18px;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 24px;
+    background: var(--cor-marca-800);
+
+    h1 {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .data {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--cor-marca-300);
+      text-transform: capitalize;
+    }
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .relogio {
+    font-size: 32px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sem-conexao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: #b42318;
+    font-weight: 700;
+  }
+
+  .tela-cheia {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--cor-marca-400);
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--cor-marca-200);
+    cursor: pointer;
+  }
+
+  .carregando {
+    margin: auto;
+    font-size: 28px;
+    color: var(--cor-marca-300);
+  }
+
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px 24px;
+  }
+
+  .indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--cor-marca-800);
+
+    .titulo {
+      font-size: 20px;
+      color: var(--cor-marca-300);
+    }
+
+    .valor {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.destaque {
+      background: var(--cor-marca-600);
+
+      .titulo {
+        color: var(--cor-marca-100);
+      }
+    }
+  }
+
+  .grade {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--cor-marca-900);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cor-marca-300);
+
+    small {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  tbody th,
+  tbody td,
+  tfoot th,
+  tfoot td {
+    background: var(--cor-marca-800);
+  }
+
+  .celula {
+    text-align: left;
+    font-size: 24px;
+  }
+
+  tbody th.celula,
+  tfoot th.celula {
+    border-radius: 10px 0 0 10px;
+  }
+
+  tbody td:last-child,
+  tfoot td:last-child {
+    border-radius: 0 10px 10px 0;
+  }
+
+  .faixa.atual {
+    box-shadow: inset 0 0 0 3px #fdb022;
+  }
+
+  thead .faixa.atual {
+    color: #fdb022;
+    box-shadow: none;
+  }
+
+  .faixa.futura {
+    color: var(--cor-marca-400);
+  }
+
+  .pendente {
+    color: #fdb022;
+    font-weight: 700;
+  }
+
+  .acumulado {
+    background: var(--cor-marca-700) !important;
+  }
+
+  thead .acumulado {
+    background: var(--cor-marca-900) !important;
+  }
+
+  .forte {
+    font-weight: 800;
+  }
+
+  tfoot th,
+  tfoot td {
+    font-weight: 800;
+    color: var(--cor-marca-100);
+  }
+
+  .legenda {
+    margin: 8px 0 0;
+    font-size: 16px;
+    color: var(--cor-marca-300);
+
+    .marca {
+      padding: 0 4px;
+    }
+  }
+}

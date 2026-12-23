@@ -7,6 +7,7 @@ const ABAS = [
   { caminho: "setores", rotulo: "Setores" },
   { caminho: "maquinas", rotulo: "Máquinas" },
   { caminho: "estacoes", rotulo: "Estações" },
+  { caminho: "tvs", rotulo: "TVs" },
   { caminho: "horarios", rotulo: "Horários de produção" },
   { caminho: "caixas", rotulo: "Caixas" },
   { caminho: "grupos-sap", rotulo: "Grupos do SAP" },
