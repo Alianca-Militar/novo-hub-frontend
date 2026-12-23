@@ -32,6 +32,8 @@ export interface ReferenciaResumo {
   b2b: boolean;
   /** Vendida no B2C (uso futuro no Comercial). */
   b2c: boolean;
+  /** Aceita personalização (usado no pedido do Comercial). */
+  personalizacao: boolean;
   total_skus: number;
   /** SKUs ainda sem cor ou tamanho. */
   sem_grade: number;
@@ -63,6 +65,8 @@ export interface Referencia {
   b2b: boolean;
   /** Vendida no B2C (uso futuro no Comercial). */
   b2c: boolean;
+  /** Aceita personalização (usado no pedido do Comercial). */
+  personalizacao: boolean;
   produtos: Produto[];
   /** Conjunto a que a referência pertence (null: referência comum). */
   conjunto: Conjunto | null;
@@ -119,6 +123,7 @@ export type DadosReferencia = Pick<
   | "ativo"
   | "b2b"
   | "b2c"
+  | "personalizacao"
 > & { produtos?: ItemGrade[] };
 
 export interface OpcoesProduto {

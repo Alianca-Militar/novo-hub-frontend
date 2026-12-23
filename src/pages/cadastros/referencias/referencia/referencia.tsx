@@ -129,6 +129,7 @@ function dadosDe(r: Referencia): Omit<DadosReferencia, "produtos"> {
     ativo: r.ativo,
     b2b: r.b2b,
     b2c: r.b2c,
+    personalizacao: r.personalizacao,
   };
 }
 
@@ -403,6 +404,16 @@ function FormularioReferencia({ referencia }: { referencia: Referencia }) {
                   descricao="Referência vendida no B2C"
                   desabilitado={!podeEditar}
                   aoAlternar={(b2c) => mudar("b2c", b2c)}
+                />
+              </div>
+              <div className="campo situacao">
+                <span className="rotulo">Personalização</span>
+                <Interruptor
+                  ligado={dados.personalizacao}
+                  rotulo={dados.personalizacao ? "Sim" : "Não"}
+                  descricao="Referência aceita personalização"
+                  desabilitado={!podeEditar}
+                  aoAlternar={(personalizacao) => mudar("personalizacao", personalizacao)}
                 />
               </div>
               <div className="campo largo">

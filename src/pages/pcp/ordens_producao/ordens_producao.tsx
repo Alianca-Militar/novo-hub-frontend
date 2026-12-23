@@ -88,7 +88,7 @@ export function OrdensProducao() {
               <th>Status</th>
               <th>Início / Fim</th>
               <th>Destino</th>
-              <th>Faccionista</th>
+              <th>Facção</th>
               <th aria-label="Ações" />
             </tr>
           </thead>
@@ -124,7 +124,7 @@ export function OrdensProducao() {
                   {data(op.iniciada_em)} → {data(op.finalizada_em)}
                 </td>
                 <td>{op.destino_rotulo}</td>
-                <td>{op.faccionista ?? "—"}</td>
+                <td>{op.destino === "outsourcing" ? (op.faccionista ?? "—") : ""}</td>
                 <td className="acoes">
                   {pode("editar") && op.status === "gerada" && (
                     <button

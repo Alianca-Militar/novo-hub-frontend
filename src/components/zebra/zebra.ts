@@ -7,6 +7,7 @@
  */
 
 import { api } from "@/api";
+import { mensagemDeErro } from "@/shared";
 
 export type TipoEtiqueta = "parte" | "mae";
 
@@ -144,9 +145,16 @@ function base() {
 
 export class ErroZebra extends Error {}
 
+/** Mensagem para a tela: a do Browser Print/impressora quando for dela, senão a padrão da API. */
+export function mensagemZebra(erro: unknown, padrao: string) {
+  return erro instanceof ErroZebra ? erro.message : mensagemDeErro(erro, padrao);
+}
+
 const SEM_BROWSER_PRINT =
-  "Não encontrei o Zebra Browser Print neste computador. Instale e deixe aberto (ícone perto do relógio) " +
-  "e, na primeira vez, aceite o pedido de acesso do HUB que ele mostra.";
+  "Não consegui falar com o Zebra Browser Print neste computador. Confira: 1) ele está instalado e aberto " +
+  "(ícone perto do relógio); 2) o Chrome não bloqueou o acesso a apps deste dispositivo (cadeado ao lado do " +
+  "endereço > Acesso à rede local > Permitir); 3) abra https://127.0.0.1:9101/ssl_support uma vez e aceite o " +
+  "certificado; 4) na primeira vez, aceite no Browser Print o pedido de acesso do HUB.";
 
 async function chamar(caminho: string, corpo?: string): Promise<Response> {
   try {

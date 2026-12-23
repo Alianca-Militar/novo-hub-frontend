@@ -7,7 +7,13 @@ import { usePermissao } from "@/auth/use_permissao";
 import { Confirmacao } from "@/components/confirmacao/confirmacao";
 import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
 import { ConfigurarImpressora } from "@/components/zebra/configurar_impressora";
-import { imprimirZpl, lerConfig, parametrosZpl, type TipoEtiqueta } from "@/components/zebra/zebra";
+import {
+  imprimirZpl,
+  lerConfig,
+  mensagemZebra,
+  parametrosZpl,
+  type TipoEtiqueta,
+} from "@/components/zebra/zebra";
 
 import {
   buscarZplEans,
@@ -22,6 +28,7 @@ import {
   type ItemOp,
   type OrdemProducaoDetalhe,
 } from "../ordens_producao/ordens_producao_api";
+import { CLASSE_STATUS_ENVIO, dataCurta, reais } from "../faccoes/faccoes_api";
 
 import "./op.css";
 
@@ -62,8 +69,12 @@ export function OpPagina() {
     ["Qtd total", op.pecas],
     ["Etapa", op.setor ?? "—"],
     ["Início / fim da produção", `${dataHora(op.iniciada_em)} → ${dataHora(op.finalizada_em)}`],
-    [
-      "Faccionista",
+    ["Observações", op.observacoes || "—"],
+  ];
+  // Facção só no outsourcing (é a prevista: a OP pode ser dividida entre várias facções nos envios).
+  if (op.destino === "outsourcing") {
+    dados.splice(dados.length - 1, 0, [
+      "Facção prevista",
       <span className="faccionista">
         {op.faccionista ?? "—"}
         {podeEditar && op.status !== "cancelada" && (
@@ -73,9 +84,8 @@ export function OpPagina() {
           </button>
         )}
       </span>,
-    ],
-    ["Observações", op.observacoes || "—"],
-  ];
+    ]);
+  }
   if (op.conjunto) {
     dados.splice(3, 0, [
       "Conjunto",
@@ -183,6 +193,8 @@ export function OpPagina() {
           {op.status === "gerada"
             ? "O destino pode mudar até a produção começar."
             : "A produção já começou: o destino não muda mais."}
+          {op.destino === "outsourcing" &&
+            " No outsourcing, os pacotes saem pela estação de Outsourcing do coletor (cada pacote para uma facção)."}
         </p>
         {editar.error && !editandoFaccionista && (
           <div className="alerta-erro" role="alert">
@@ -191,6 +203,7 @@ export function OpPagina() {
         )}
       </section>
 
+      {op.destino === "outsourcing" && <EnviosDaOp op={op} />}
       <Embalagem op={op} />
       <Pacotes op={op} />
 
@@ -287,7 +300,7 @@ function useEtiquetasZebra(id: number) {
         });
       }
     } catch (e) {
-      setMensagem({ erro: true, texto: mensagemDeErro(e, "Não foi possível imprimir.") });
+      setMensagem({ erro: true, texto: mensagemZebra(e, "Não foi possível imprimir.") });
     } finally {
       setEnviando(null);
     }
@@ -393,6 +406,75 @@ function Pacotes({ op }: { op: OrdemProducaoDetalhe }) {
   );
 }
 
+/** OP de outsourcing: para quais facções os pacotes foram, quanto voltou e o valor de cada envio. */
+function EnviosDaOp({ op }: { op: OrdemProducaoDetalhe }) {
+  const enviados = op.envios.reduce((soma, e) => soma + e.enviadas, 0);
+  return (
+    <section className="cartao bloco">
+      <h2>
+        Envios para facções{" "}
+        <span>
+          {enviados} de {op.pecas} peças enviadas
+        </span>
+      </h2>
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>Envio</th>
+              <th>Facção</th>
+              <th>Pacotes</th>
+              <th className="numero">Enviadas</th>
+              <th className="numero">Boas</th>
+              <th>Perdas</th>
+              <th className="numero">R$/peça</th>
+              <th className="numero">Valor</th>
+              <th>Prazo</th>
+              <th>Status</th>
+              <th aria-label="Romaneio" />
+            </tr>
+          </thead>
+          <tbody>
+            {op.envios.length === 0 && (
+              <tr>
+                <td className="vazio" colSpan={11}>
+                  Nenhum pacote saiu para facção ainda.
+                </td>
+              </tr>
+            )}
+            {op.envios.map((e) => (
+              <tr key={e.id}>
+                <td className="codigo-pacote">{e.codigo}</td>
+                <td>{e.faccionista.nome}</td>
+                <td>
+                  {(e.pacotes ?? []).map((p) => `${p.sku || p.produto} ${p.numero}/${p.total}`).join(", ")}
+                </td>
+                <td className="numero">{e.enviadas}</td>
+                <td className="numero">{e.boas}</td>
+                <td>{e.perdas.map((p) => `${p.rotulo} ${p.quantidade}`).join(", ") || "—"}</td>
+                <td className="numero">{reais(e.valor_unitario)}</td>
+                <td className="numero">{reais(e.valor)}</td>
+                <td className={e.atrasado ? "atrasado" : ""}>{dataCurta(e.prazo_retorno)}</td>
+                <td>
+                  <span className={`etiqueta ${CLASSE_STATUS_ENVIO[e.status]}`}>{e.status_rotulo}</span>
+                </td>
+                <td>
+                  {e.status !== "montando" && (
+                    <Link to={`/pcp/envios/${e.id}/romaneio`} className="botao-link">
+                      <Printer size={13} />
+                      Romaneio
+                    </Link>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function JanelaFaccionista({ op, aoFechar }: { op: OrdemProducaoDetalhe; aoFechar: () => void }) {
   const { data: faccionistas } = useFaccionistasOp();
   const editar = useEditarOp();
@@ -401,7 +483,7 @@ function JanelaFaccionista({ op, aoFechar }: { op: OrdemProducaoDetalhe; aoFecha
   return (
     <JanelaFormulario
       aberta
-      titulo="Faccionista da OP"
+      titulo="Facção prevista da OP"
       textoSalvar="Salvar"
       processando={editar.isPending}
       erro={editar.error ? mensagemDeErro(editar.error) : null}

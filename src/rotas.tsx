@@ -45,12 +45,17 @@ import { EtiquetasOc } from "@/pages/pcp/etiquetas_oc/etiquetas_oc";
 import { Estoque as EstoquePcp } from "@/pages/pcp/estoque/estoque";
 import { ImprimirOc } from "@/pages/pcp/imprimir_oc/imprimir_oc";
 import { ImprimirOp } from "@/pages/pcp/imprimir_op/imprimir_op";
+import { KanbanPcp } from "@/pages/pcp/kanban/kanban_pcp";
 import { NovaOp } from "@/pages/pcp/nova_op/nova_op";
 import { OcPagina } from "@/pages/pcp/oc/oc";
 import { OpPagina } from "@/pages/pcp/op/op";
 import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
 import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
+import { Faccoes } from "@/pages/pcp/faccoes/faccoes";
 import { Pcp } from "@/pages/pcp/pcp";
+import { Apontamentos } from "@/pages/pcp/produtividade/apontamentos";
+import { Produtividade } from "@/pages/pcp/produtividade/produtividade";
+import { Romaneio } from "@/pages/pcp/romaneio/romaneio";
 import { TvKanban } from "@/pages/tv/kanban/kanban";
 
 /** Página de um módulo: só abre para quem tem "visualizar" nele (a chave é a mesma do menu e do backend). */
@@ -79,11 +84,16 @@ export const rotas = createBrowserRouter([
         children: [
           { index: true, element: <Home /> },
           modulo("pcp", "pcp", <Pcp />, [
-            { index: true, element: <Navigate to="ocs" replace /> },
+            { index: true, element: <Navigate to="kanban" replace /> },
+            { path: "kanban", element: <KanbanPcp /> },
             { path: "ocs", element: <OrdensCorte /> },
             { path: "ops", element: <OrdensProducao /> },
+            { path: "faccoes", element: <Faccoes /> },
+            { path: "apontamentos", element: <Apontamentos /> },
+            { path: "produtividade", element: <Produtividade /> },
             { path: "estoque", element: <EstoquePcp /> },
           ]),
+          modulo("pcp", "pcp/envios/:id/romaneio", <Romaneio />),
           modulo("pcp", "pcp/ops/nova", <NovaOp />),
           modulo("pcp", "pcp/ops/:id", <OpPagina />),
           modulo("pcp", "pcp/ops/:id/imprimir", <ImprimirOp />),

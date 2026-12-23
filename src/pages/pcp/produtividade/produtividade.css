@@ -1,0 +1,229 @@
+.pagina-produtividade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .ajuda {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-2);
+    }
+
+    input[type="date"] {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+  }
+
+  .vazio {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .cartao.vazio {
+    padding: var(--espaco-5);
+    text-align: center;
+  }
+
+  .indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--espaco-3);
+  }
+
+  .indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--espaco-4);
+
+    span {
+      font-weight: 600;
+      color: var(--cor-texto-suave);
+    }
+
+    strong {
+      font-size: 32px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cor-marca-700);
+    }
+
+    small {
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .bloco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+    transition: opacity 0.15s;
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: var(--espaco-2) 0 0;
+      font-size: 15px;
+    }
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  .celulas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    transition: opacity 0.15s;
+
+    &.atualizando {
+      opacity: 0.6;
+    }
+  }
+
+  .celula {
+    overflow-x: auto;
+
+    h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0;
+      padding: var(--espaco-3) var(--espaco-4);
+      font-size: 17px;
+
+      span {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--cor-texto-suave);
+      }
+    }
+
+    > .vazio {
+      padding: 0 var(--espaco-4) var(--espaco-4);
+    }
+
+    tr.pendente td {
+      color: var(--cor-erro);
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .codigo {
+    font-weight: 600;
+  }
+
+  .hora {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .numero {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    &.destaque {
+      font-weight: 700;
+      color: var(--cor-marca-700);
+    }
+
+    &.alerta {
+      font-weight: 700;
+      color: var(--cor-erro);
+    }
+  }
+
+  .acoes {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+/* Janela de correção do apontamento. */
+.ajuda-janela {
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-suave);
+}
+
+.linhas-correcao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    span {
+      flex: 1;
+    }
+
+    input {
+      width: 90px;
+      padding: var(--espaco-2);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      font: inherit;
+      text-align: right;
+    }
+  }
+}
+
+.busca-referencia {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding-left: var(--espaco-3);
+  border: 1px solid var(--cor-marca-200);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+
+  input {
+    flex: 1;
+    border: 0;
+    padding: var(--espaco-2);
+    font: inherit;
+    background: transparent;
+  }
+}
+
+.achadas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  max-height: 180px;
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}

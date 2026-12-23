@@ -1,4 +1,3 @@
-import { mensagemDeErro } from "@/shared";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +9,7 @@ import {
   LARGURA_MAXIMA_MM,
   larguraBobina,
   listarImpressoras,
+  mensagemZebra,
   parametrosZpl,
   lerConfig,
   salvarConfig,
@@ -83,7 +83,7 @@ export function ConfigurarImpressora({ tipos = ["parte"], aoSalvar, aoFechar }: 
       if (!achadas.length)
         setAviso("O Browser Print está aberto, mas não achou nenhuma impressora. Confira o cabo USB.");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Não foi possível procurar as impressoras."));
+      setErro(mensagemZebra(e, "Não foi possível procurar as impressoras."));
     } finally {
       setProcurando(false);
     }
@@ -98,7 +98,7 @@ export function ConfigurarImpressora({ tipos = ["parte"], aoSalvar, aoFechar }: 
       await imprimirZpl(config.dispositivo, zpl);
       setAviso(teste.aviso);
     } catch (e) {
-      setErro(mensagemDeErro(e, "Não foi possível imprimir o teste."));
+      setErro(mensagemZebra(e, "Não foi possível imprimir o teste."));
     } finally {
       setTestando(false);
     }

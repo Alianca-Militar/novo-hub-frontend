@@ -1,0 +1,11 @@
+/* O que é só do romaneio (a base vem de imprimir_oc.css e imprimir_op.css). */
+.folha-romaneio {
+  tfoot td {
+    font-weight: 700;
+  }
+
+  .aviso-retorno {
+    margin: 12px 0 0;
+    font-size: 11px;
+  }
+}

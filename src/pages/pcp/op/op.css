@@ -153,6 +153,11 @@
     color: var(--cor-texto-suave);
   }
 
+  .atrasado {
+    color: var(--cor-erro);
+    font-weight: 600;
+  }
+
   .numero {
     width: 1%;
     text-align: right;

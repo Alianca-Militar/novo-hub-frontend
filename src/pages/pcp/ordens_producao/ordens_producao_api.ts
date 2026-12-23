@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { api } from "@/api";
 import type { Zpl } from "@/components/zebra/zebra";
 import type { Pagina } from "@/pages/cadastros/produtos/produtos_api";
+import type { Envio } from "@/pages/pcp/faccoes/faccoes_api";
 
 export type StatusOp = "gerada" | "em_producao" | "produzida" | "finalizada" | "cancelada";
 export type DestinoOp = "interno" | "outsourcing";
@@ -129,6 +130,8 @@ export interface OrdemProducaoDetalhe extends OrdemProducao {
   itens: ItemOp[];
   embalagem: EmbalagemOp;
   eventos: EventoOp[];
+  /** OP de outsourcing: os envios para as facções (sem os cancelados). */
+  envios: Envio[];
 }
 
 /** OC conferida com os itens que ainda podem ir para uma OP. */

@@ -33,11 +33,23 @@ export interface CardKanban {
   embaladas?: number;
   /** Pacotes do corte: tamanho (e cor, se tiver mais de uma), número e peças. */
   /** `marcado`: aparece em verde (Estoque 1: já saiu; Produção: já entrou). */
-  pacotes: { sku: string; numero: number; quantidade: number; marcado?: boolean }[];
+  pacotes: { id: number; sku: string; numero: number; quantidade: number; marcado?: boolean }[];
   /** Só no card de pacote. */
-  pacote?: { numero: number; total: number; sku: string };
+  pacote?: { id: number; numero: number; total: number; sku: string };
   /** OP de conjunto: onde está a irmã ("Conjunto: parte de baixo OP00002 · Preparação"). */
   conjunto?: string | null;
+  /** Ordem na fila do PCP (OC e OP; no pacote, a da OP). Menor = primeiro. */
+  prioridade?: number;
+  /** Só na OC: já foi conferida (tem etiquetas), então o PCP pode fechar o corte. */
+  conferida?: boolean;
+  /** OP e pacote. */
+  destino?: "interno" | "outsourcing";
+  /** OP: já entrou na embalagem. */
+  embalando?: boolean;
+  /** Pacote: a OP dele. */
+  op_id?: number;
+  /** OP no Outsourcing: envios ainda montando (o PCP pode fechar = saiu para a facção). */
+  envios_montando?: { id: number; codigo: string; faccionista: string; pacotes: number; pecas: number }[];
 }
 
 export interface ColunaKanban {

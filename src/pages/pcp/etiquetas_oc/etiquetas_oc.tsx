@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router";
 
 import { CodigoBarras } from "@/components/codigo_barras/codigo_barras";
 import { ConfigurarImpressora } from "@/components/zebra/configurar_impressora";
-import { imprimirZpl, lerConfig, parametrosZpl } from "@/components/zebra/zebra";
+import { imprimirZpl, lerConfig, mensagemZebra, parametrosZpl } from "@/components/zebra/zebra";
 
 import {
   buscarZplOc,
@@ -49,7 +49,7 @@ export function EtiquetasOc() {
         texto: `${quantidade} etiqueta(s) enviada(s) para ${config.dispositivo?.name}.`,
       });
     } catch (e) {
-      setMensagem({ erro: true, texto: mensagemDeErro(e, "Não foi possível imprimir.") });
+      setMensagem({ erro: true, texto: mensagemZebra(e, "Não foi possível imprimir.") });
     } finally {
       setEnviando(false);
     }

@@ -4,8 +4,12 @@ import { NavLink, Outlet } from "react-router";
 import "./pcp.css";
 
 const ABAS = [
+  { caminho: "kanban", rotulo: "Kanban" },
   { caminho: "ocs", rotulo: "Ordens de corte" },
   { caminho: "ops", rotulo: "Ordens de produção" },
+  { caminho: "faccoes", rotulo: "Facções" },
+  { caminho: "apontamentos", rotulo: "Apontamentos" },
+  { caminho: "produtividade", rotulo: "Produtividade" },
   { caminho: "estoque", rotulo: "Estoque" },
 ];
 
