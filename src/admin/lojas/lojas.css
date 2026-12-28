@@ -1,3 +1,71 @@
 .pagina-admin-lojas {
-  /* estilos da página Lojas */
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+    }
+
+    small {
+      color: var(--cor-texto-suave);
+
+      &.bloco {
+        display: block;
+      }
+    }
+  }
+}
+
+.janela-formulario {
+  .grade-loja {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-3);
+  }
+
+  .vinculo-sap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+  }
+
+  .resultados-sap {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+
+    li {
+      padding: var(--espaco-1) var(--espaco-2);
+    }
+
+    button {
+      width: 100%;
+      padding: var(--espaco-1);
+      border: none;
+      background: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--cor-marca-50);
+      }
+
+      small {
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
 }

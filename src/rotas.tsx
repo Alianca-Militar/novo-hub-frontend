@@ -17,6 +17,8 @@ import { Layout } from "@/components/layout/layout";
 import { Caixas } from "@/pages/cadastros/caixas/caixas";
 import { Cadastros } from "@/pages/cadastros/cadastros";
 import { Estacoes } from "@/pages/cadastros/estacoes/estacoes";
+import { Clientes } from "@/pages/cadastros/clientes/clientes";
+import { TiposCliente } from "@/pages/cadastros/tipos_cliente/tipos_cliente";
 import { FaccionistaPagina } from "@/pages/outsourcing/faccionistas/faccionista/faccionista";
 import { Faccionistas } from "@/pages/outsourcing/faccionistas/faccionistas";
 import { FichaPagina } from "@/pages/cadastros/fichas/ficha/ficha";
@@ -62,6 +64,7 @@ import { OcPagina } from "@/pages/pcp/oc/oc";
 import { OpPagina } from "@/pages/pcp/op/op";
 import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
 import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
+import { EmBreveLoja, EscolherLoja, LojaLayout } from "@/pages/lojas/lojas";
 import { Envios } from "@/pages/outsourcing/envios/envios";
 import { Outsourcing } from "@/pages/outsourcing/outsourcing";
 import { DashboardOutsourcing } from "@/pages/outsourcing/dashboard/dashboard";
@@ -153,6 +156,15 @@ export const rotas = createBrowserRouter([
             { path: "fichas", element: <Fichas /> },
             { path: "fichas/:id", element: <FichaPagina /> },
             { path: "tvs", element: <Tvs /> },
+            { path: "tipos-cliente", element: <TiposCliente /> },
+            { path: "clientes", element: <Clientes /> },
+          ]),
+          modulo("lojas", "lojas", <EscolherLoja />),
+          modulo("lojas", "lojas/:loja", <LojaLayout />, [
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: "dashboard", element: <EmBreveLoja titulo="Dashboard da loja" /> },
+            { path: "pedidos", element: <EmBreveLoja titulo="Pedidos" /> },
+            { path: "historico", element: <EmBreveLoja titulo="Histórico" /> },
           ]),
           modulo("comercial", "comercial", <Comercial />),
           modulo("financeiro", "financeiro", <Financeiro />),

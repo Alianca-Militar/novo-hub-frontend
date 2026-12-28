@@ -1,0 +1,52 @@
+.pagina-clientes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    select {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+    }
+
+    .sinc {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espaco-2);
+      margin-left: auto;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .atualizando {
+    opacity: 0.6;
+  }
+
+  .tabela {
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    .codigo {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr.inativo td {
+      color: var(--cor-texto-suave);
+    }
+  }
+}

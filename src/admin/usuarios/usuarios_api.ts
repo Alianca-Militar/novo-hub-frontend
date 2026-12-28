@@ -28,6 +28,8 @@ export interface UsuarioAdmin {
   senha_definida: boolean;
   /** Setores onde o usuário bipa; no coletor ele escolhe entre eles. */
   setores: number[];
+  /** Lojas que o usuário enxerga em Comercial › Lojas (uma só: entra direto nela). */
+  lojas: number[];
   last_login: string | null;
   date_joined: string;
 }
@@ -45,6 +47,7 @@ export type DadosUsuario = Pick<
   | "mfa_obrigatorio"
   | "google_habilitado"
   | "setores"
+  | "lojas"
 >;
 
 export type FiltroStatus = "ativos" | "inativos" | "todos";

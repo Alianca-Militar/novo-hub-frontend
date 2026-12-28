@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useSessao } from "@/auth/use_sessao";
 import { Avatar } from "@/components/avatar/avatar";
 import { formatarDataHora } from "@/components/datepicker/datas";
+import { useLojasAdmin } from "@/admin/lojas/lojas_api";
 import { useSetores } from "@/pages/cadastros/setores/setores_api";
 import { formatarTelefone } from "@/utils/formatar";
 
@@ -33,6 +34,7 @@ const VAZIO: DadosUsuario = {
   mfa_obrigatorio: false,
   google_habilitado: false,
   setores: [],
+  lojas: [],
 };
 
 /** /admin/usuarios/novo (criar) e /admin/usuarios/:id (editar). */
@@ -75,6 +77,7 @@ function Formulario({ usuario }: { usuario?: UsuarioAdmin }) {
           mfa_obrigatorio: usuario.mfa_obrigatorio,
           google_habilitado: usuario.google_habilitado,
           setores: usuario.setores,
+          lojas: usuario.lojas,
         }
       : VAZIO,
   );
@@ -82,6 +85,7 @@ function Formulario({ usuario }: { usuario?: UsuarioAdmin }) {
   const [loginManual, setLoginManual] = useState(editando);
 
   const { data: setores } = useSetores();
+  const { data: lojas } = useLojasAdmin();
   const salvar = useSalvarUsuario(usuario?.id);
   const enviarLink = useEnviarLinkSenha();
   const erros = errosDosCampos(salvar.error);
@@ -317,6 +321,38 @@ function Formulario({ usuario }: { usuario?: UsuarioAdmin }) {
               ))}
           </div>
           {erroCampo("setores")}
+        </section>
+
+        <section>
+          <h2>Lojas</h2>
+          <p className="ajuda-secao">
+            Lojas que a pessoa enxerga em Comercial › Lojas (pedidos para a fábrica). Com uma só, entra direto
+            nela. Administrador vê todas. A permissão do módulo continua na matriz abaixo.
+          </p>
+          <div className="setores-coletor">
+            {lojas?.length === 0 && (
+              <span className="ajuda">Nenhuma loja cadastrada (Administração › Lojas).</span>
+            )}
+            {lojas
+              ?.filter((l) => l.ativa || dados.lojas.includes(l.id))
+              .map((l) => (
+                <label key={l.id} className="opcao-setor">
+                  <input
+                    type="checkbox"
+                    checked={dados.lojas.includes(l.id)}
+                    onChange={(e) =>
+                      alterar(
+                        "lojas",
+                        e.target.checked ? [...dados.lojas, l.id] : dados.lojas.filter((id) => id !== l.id),
+                      )
+                    }
+                  />
+                  {l.nome}
+                  {l.ativa ? "" : " (inativa)"}
+                </label>
+              ))}
+          </div>
+          {erroCampo("lojas")}
         </section>
 
         <section>

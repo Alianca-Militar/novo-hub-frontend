@@ -1,6 +1,7 @@
 import { pode, type Usuario } from "@/shared";
 import {
   BookOpen,
+  Briefcase,
   ClipboardList,
   Factory,
   Handshake,
@@ -58,7 +59,16 @@ export const SECOES_MENU: SecaoMenu[] = [
         ],
       },
       { rotulo: "Cadastros", caminho: "/cadastros", icone: ClipboardList, modulo: "cadastros" },
-      { rotulo: "Comercial", caminho: "/comercial", icone: Handshake, modulo: "comercial" },
+      {
+        rotulo: "Comercial",
+        caminho: "/comercial-grupo",
+        icone: Handshake,
+        modulo: "",
+        filhos: [
+          { rotulo: "Lojas", caminho: "/lojas", icone: Store, modulo: "lojas" },
+          { rotulo: "B2B", caminho: "/comercial", icone: Briefcase, modulo: "comercial" },
+        ],
+      },
       { rotulo: "Financeiro", caminho: "/financeiro", icone: Landmark, modulo: "financeiro" },
       { rotulo: "Estoque", caminho: "/estoque", icone: Warehouse, modulo: "estoque" },
       { rotulo: "DP / RH", caminho: "/dp-rh", icone: Users, modulo: "dp-rh" },
