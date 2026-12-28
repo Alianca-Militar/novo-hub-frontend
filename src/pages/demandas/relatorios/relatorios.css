@@ -1,0 +1,93 @@
+.pagina-necessidade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .ajuda {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    select {
+      width: auto;
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+    }
+
+    .resumo {
+      margin-left: auto;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .barra-oc {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+
+    > span:first-child {
+      margin-right: auto;
+    }
+
+    .erro {
+      color: var(--cor-erro);
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .atualizando {
+    opacity: 0.6;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .destaque {
+      font-weight: 700;
+      color: var(--cor-marca-700);
+
+      .etiqueta {
+        margin-left: var(--espaco-2);
+      }
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    tr.critica td:first-child {
+      box-shadow: inset 3px 0 0 var(--cor-erro);
+    }
+
+    input[type="number"] {
+      width: 80px;
+      padding: var(--espaco-1) var(--espaco-2);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      font: inherit;
+      text-align: right;
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { api } from "@/api";
 import type { Zpl } from "@/components/zebra/zebra";
 import type { Pagina } from "@/pages/cadastros/produtos/produtos_api";
-import type { Envio } from "@/pages/pcp/faccoes/faccoes_api";
+import type { Envio } from "@/pages/outsourcing/outsourcing_api";
 
 export type StatusOp = "gerada" | "em_producao" | "produzida" | "finalizada" | "cancelada";
 export type DestinoOp = "interno" | "outsourcing";

@@ -5,12 +5,15 @@ import {
   Factory,
   Handshake,
   House,
+  Kanban,
+  ListTodo,
   Landmark,
   Megaphone,
   Plug,
   ScrollText,
   Settings,
   Store,
+  Truck,
   UserCog,
   Users,
   Warehouse,
@@ -21,8 +24,10 @@ export interface ItemMenu {
   rotulo: string;
   caminho: string;
   icone: LucideIcon;
-  /** Chave do módulo (tabela Modulo do backend), usada pelas permissões. */
+  /** Chave do módulo (tabela Modulo do backend), usada pelas permissões. Num grupo, fica vazia. */
   modulo: string;
+  /** Grupo (ex.: Produção): os submódulos, cada um com a sua permissão. O grupo aparece se algum aparecer. */
+  filhos?: ItemMenu[];
 }
 
 export interface SecaoMenu {
@@ -41,7 +46,17 @@ export const SECOES_MENU: SecaoMenu[] = [
   {
     itens: [
       { rotulo: "Início", caminho: "/", icone: House, modulo: "home" },
-      { rotulo: "PCP", caminho: "/pcp", icone: Factory, modulo: "pcp" },
+      {
+        rotulo: "Produção",
+        caminho: "/producao",
+        icone: Factory,
+        modulo: "",
+        filhos: [
+          { rotulo: "PCP", caminho: "/pcp", icone: Kanban, modulo: "pcp" },
+          { rotulo: "Demandas", caminho: "/demandas", icone: ListTodo, modulo: "demandas" },
+          { rotulo: "Outsourcing", caminho: "/outsourcing", icone: Truck, modulo: "outsourcing" },
+        ],
+      },
       { rotulo: "Cadastros", caminho: "/cadastros", icone: ClipboardList, modulo: "cadastros" },
       { rotulo: "Comercial", caminho: "/comercial", icone: Handshake, modulo: "comercial" },
       { rotulo: "Financeiro", caminho: "/financeiro", icone: Landmark, modulo: "financeiro" },
@@ -72,8 +87,17 @@ export function podeVer(item: ItemMenu, usuario: Usuario): boolean {
   return LIVRES.has(item.modulo) || pode(usuario, item.modulo);
 }
 
+function visivel(item: ItemMenu, usuario: Usuario): ItemMenu | null {
+  if (!item.filhos) return podeVer(item, usuario) ? item : null;
+  const filhos = item.filhos.filter((filho) => podeVer(filho, usuario));
+  return filhos.length ? { ...item, filhos } : null;
+}
+
 export function secoesVisiveis(usuario: Usuario): SecaoMenu[] {
   return SECOES_MENU.filter((secao) => !secao.somenteAdmin || usuario.is_staff)
-    .map((secao) => ({ ...secao, itens: secao.itens.filter((item) => podeVer(item, usuario)) }))
+    .map((secao) => ({
+      ...secao,
+      itens: secao.itens.map((item) => visivel(item, usuario)).filter((item) => item !== null),
+    }))
     .filter((secao) => secao.itens.length > 0);
 }

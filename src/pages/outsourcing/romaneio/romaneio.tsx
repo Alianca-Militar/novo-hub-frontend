@@ -5,12 +5,12 @@ import { Link, useParams } from "react-router";
 
 import { CodigoBarras } from "@/components/codigo_barras/codigo_barras";
 
-import { dataCurta, reais, useEnvio, type Envio } from "../faccoes/faccoes_api";
-import { dataHora } from "../ordens_producao/ordens_producao_api";
+import { dataCurta, reais, useEnvio, type Envio } from "../outsourcing_api";
+import { dataHora } from "@/pages/pcp/ordens_producao/ordens_producao_api";
 
 // Mesma folha A4 da OC/OP (prévia na tela + cópia só para a impressão).
-import "../imprimir_oc/imprimir_oc.css";
-import "../imprimir_op/imprimir_op.css";
+import "@/pages/pcp/imprimir_oc/imprimir_oc.css";
+import "@/pages/pcp/imprimir_op/imprimir_op.css";
 import "./romaneio.css";
 
 /**
@@ -25,7 +25,8 @@ export function Romaneio() {
   if (error || !envio) {
     return (
       <div className="alerta-erro" role="alert">
-        {mensagemDeErro(error, "Não foi possível carregar o envio.")} <Link to="/pcp/faccoes">Voltar</Link>
+        {mensagemDeErro(error, "Não foi possível carregar o envio.")}{" "}
+        <Link to="/outsourcing/envios">Voltar</Link>
       </div>
     );
   }
@@ -33,7 +34,7 @@ export function Romaneio() {
   return (
     <div className="pagina-imprimir-oc">
       <div className="barra-impressao">
-        <Link to="/pcp/faccoes" className="botao-link voltar">
+        <Link to="/outsourcing/envios" className="botao-link voltar">
           <ArrowLeft size={16} />
           Voltar
         </Link>

@@ -28,7 +28,7 @@ import {
   type ItemOp,
   type OrdemProducaoDetalhe,
 } from "../ordens_producao/ordens_producao_api";
-import { CLASSE_STATUS_ENVIO, dataCurta, reais } from "../faccoes/faccoes_api";
+import { CLASSE_STATUS_ENVIO, dataCurta, reais } from "@/pages/outsourcing/outsourcing_api";
 
 import "./op.css";
 
@@ -460,7 +460,7 @@ function EnviosDaOp({ op }: { op: OrdemProducaoDetalhe }) {
                 </td>
                 <td>
                   {e.status !== "montando" && (
-                    <Link to={`/pcp/envios/${e.id}/romaneio`} className="botao-link">
+                    <Link to={`/outsourcing/envios/${e.id}/romaneio`} className="botao-link">
                       <Printer size={13} />
                       Romaneio
                     </Link>

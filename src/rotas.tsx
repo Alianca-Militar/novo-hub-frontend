@@ -36,6 +36,10 @@ import { Tvs } from "@/pages/cadastros/tvs/tvs";
 import { Comercial } from "@/pages/comercial/comercial";
 import { DpRh } from "@/pages/dp_rh/dp_rh";
 import { NaoEncontrada } from "@/pages/erros/nao_encontrada/nao_encontrada";
+import { Bordados } from "@/pages/demandas/bordados/bordados";
+import { Demandas } from "@/pages/demandas/demandas";
+import { DemandasLojas } from "@/pages/demandas/pedidos/pedidos";
+import { Relatorios } from "@/pages/demandas/relatorios/relatorios";
 import { Estoque } from "@/pages/estoque/estoque";
 import { InventarioPagina } from "@/pages/estoque/inventario/inventario";
 import { Inventarios } from "@/pages/estoque/inventarios/inventarios";
@@ -50,7 +54,6 @@ import { ManualGestao } from "@/pages/manual_gestao/manual_gestao";
 import { Marketing } from "@/pages/marketing/marketing";
 import { MinhaConta } from "@/pages/minha_conta/minha_conta";
 import { EtiquetasOc } from "@/pages/pcp/etiquetas_oc/etiquetas_oc";
-import { Estoque as EstoquePcp } from "@/pages/pcp/estoque/estoque";
 import { ImprimirOc } from "@/pages/pcp/imprimir_oc/imprimir_oc";
 import { ImprimirOp } from "@/pages/pcp/imprimir_op/imprimir_op";
 import { KanbanPcp } from "@/pages/pcp/kanban/kanban_pcp";
@@ -59,11 +62,13 @@ import { OcPagina } from "@/pages/pcp/oc/oc";
 import { OpPagina } from "@/pages/pcp/op/op";
 import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
 import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
-import { Faccoes } from "@/pages/pcp/faccoes/faccoes";
+import { Envios } from "@/pages/outsourcing/envios/envios";
+import { Outsourcing } from "@/pages/outsourcing/outsourcing";
+import { Pagamento } from "@/pages/outsourcing/pagamento/pagamento";
+import { Romaneio } from "@/pages/outsourcing/romaneio/romaneio";
 import { Pcp } from "@/pages/pcp/pcp";
 import { Apontamentos } from "@/pages/pcp/produtividade/apontamentos";
 import { Produtividade } from "@/pages/pcp/produtividade/produtividade";
-import { Romaneio } from "@/pages/pcp/romaneio/romaneio";
 import { Tempos } from "@/pages/pcp/tempos/tempos";
 import { TvKanban } from "@/pages/tv/kanban/kanban";
 import { TvProducao } from "@/pages/tv/producao/producao";
@@ -102,19 +107,28 @@ export const rotas = createBrowserRouter([
             { path: "kanban", element: <KanbanPcp /> },
             { path: "ocs", element: <OrdensCorte /> },
             { path: "ops", element: <OrdensProducao /> },
-            { path: "faccoes", element: <Faccoes /> },
             { path: "apontamentos", element: <Apontamentos /> },
             { path: "produtividade", element: <Produtividade /> },
             { path: "tempos", element: <Tempos /> },
-            { path: "estoque", element: <EstoquePcp /> },
           ]),
-          modulo("pcp", "pcp/envios/:id/romaneio", <Romaneio />),
           modulo("pcp", "pcp/ops/nova", <NovaOp />),
           modulo("pcp", "pcp/ops/:id", <OpPagina />),
           modulo("pcp", "pcp/ops/:id/imprimir", <ImprimirOp />),
           modulo("pcp", "pcp/ocs/:id", <OcPagina />),
           modulo("pcp", "pcp/ocs/:id/imprimir", <ImprimirOc />),
           modulo("pcp", "pcp/ocs/:id/etiquetas", <EtiquetasOc />),
+          modulo("demandas", "demandas", <Demandas />, [
+            { index: true, element: <Navigate to="demandas" replace /> },
+            { path: "demandas", element: <DemandasLojas /> },
+            { path: "bordados", element: <Bordados /> },
+            { path: "relatorios", element: <Relatorios /> },
+          ]),
+          modulo("outsourcing", "outsourcing", <Outsourcing />, [
+            { index: true, element: <Navigate to="envios" replace /> },
+            { path: "envios", element: <Envios /> },
+            { path: "pagamento", element: <Pagamento /> },
+          ]),
+          modulo("outsourcing", "outsourcing/envios/:id/romaneio", <Romaneio />),
           modulo("cadastros", "cadastros", <Cadastros />, [
             { index: true, element: <Navigate to="setores" replace /> },
             { path: "setores", element: <Setores /> },
