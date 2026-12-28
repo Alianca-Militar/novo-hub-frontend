@@ -17,8 +17,6 @@ const ABAS = [
   { caminho: "materias-primas", rotulo: "Matérias-primas" },
   { caminho: "partes", rotulo: "Partes da peça" },
   { caminho: "fichas", rotulo: "Fichas técnicas" },
-  { caminho: "faccionistas", rotulo: "Faccionistas" },
-  { caminho: "precos-faccao", rotulo: "Tabela de preços" },
 ];
 
 /** Módulo Cadastros: cadastros que o processo de produção usa. */

@@ -1,0 +1,56 @@
+.pagina-dashboard-outsourcing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--espaco-3);
+
+    .cartao {
+      display: flex;
+      flex-direction: column;
+      padding: var(--espaco-4);
+
+      span,
+      small {
+        color: var(--cor-texto-suave);
+      }
+
+      strong {
+        font-size: 30px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      &.alerta strong {
+        color: var(--cor-erro);
+      }
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    tr.atrasada td:first-child {
+      box-shadow: inset 3px 0 0 var(--cor-erro);
+    }
+
+    .vencido {
+      color: var(--cor-erro);
+      font-weight: 600;
+    }
+  }
+}

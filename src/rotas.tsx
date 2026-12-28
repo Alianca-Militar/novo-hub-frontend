@@ -17,8 +17,8 @@ import { Layout } from "@/components/layout/layout";
 import { Caixas } from "@/pages/cadastros/caixas/caixas";
 import { Cadastros } from "@/pages/cadastros/cadastros";
 import { Estacoes } from "@/pages/cadastros/estacoes/estacoes";
-import { FaccionistaPagina } from "@/pages/cadastros/faccionistas/faccionista/faccionista";
-import { Faccionistas } from "@/pages/cadastros/faccionistas/faccionistas";
+import { FaccionistaPagina } from "@/pages/outsourcing/faccionistas/faccionista/faccionista";
+import { Faccionistas } from "@/pages/outsourcing/faccionistas/faccionistas";
 import { FichaPagina } from "@/pages/cadastros/fichas/ficha/ficha";
 import { Fichas } from "@/pages/cadastros/fichas/fichas";
 import { GruposSap } from "@/pages/cadastros/grupos_sap/grupos_sap";
@@ -27,7 +27,7 @@ import { Maquinas } from "@/pages/cadastros/maquinas/maquinas";
 import { MateriasPrimas } from "@/pages/cadastros/materias_primas/materias_primas";
 import { Partes } from "@/pages/cadastros/partes/partes";
 import { Produtos } from "@/pages/cadastros/produtos/produtos";
-import { PrecosFaccao } from "@/pages/cadastros/precos_faccao/precos_faccao";
+import { PrecosFaccao } from "@/pages/outsourcing/precos_faccao/precos_faccao";
 import { ReferenciaPagina } from "@/pages/cadastros/referencias/referencia/referencia";
 import { Referencias } from "@/pages/cadastros/referencias/referencias";
 import { Setores } from "@/pages/cadastros/setores/setores";
@@ -64,8 +64,10 @@ import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
 import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
 import { Envios } from "@/pages/outsourcing/envios/envios";
 import { Outsourcing } from "@/pages/outsourcing/outsourcing";
+import { DashboardOutsourcing } from "@/pages/outsourcing/dashboard/dashboard";
 import { Pagamento } from "@/pages/outsourcing/pagamento/pagamento";
 import { Romaneio } from "@/pages/outsourcing/romaneio/romaneio";
+import { DashboardPcp } from "@/pages/pcp/dashboard/dashboard";
 import { Pcp } from "@/pages/pcp/pcp";
 import { Apontamentos } from "@/pages/pcp/produtividade/apontamentos";
 import { Produtividade } from "@/pages/pcp/produtividade/produtividade";
@@ -103,7 +105,8 @@ export const rotas = createBrowserRouter([
         children: [
           { index: true, element: <Home /> },
           modulo("pcp", "pcp", <Pcp />, [
-            { index: true, element: <Navigate to="kanban" replace /> },
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: "dashboard", element: <DashboardPcp /> },
             { path: "kanban", element: <KanbanPcp /> },
             { path: "ocs", element: <OrdensCorte /> },
             { path: "ops", element: <OrdensProducao /> },
@@ -124,9 +127,13 @@ export const rotas = createBrowserRouter([
             { path: "relatorios", element: <Relatorios /> },
           ]),
           modulo("outsourcing", "outsourcing", <Outsourcing />, [
-            { index: true, element: <Navigate to="envios" replace /> },
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: "dashboard", element: <DashboardOutsourcing /> },
             { path: "envios", element: <Envios /> },
             { path: "pagamento", element: <Pagamento /> },
+            { path: "faccionistas", element: <Faccionistas /> },
+            { path: "faccionistas/:id", element: <FaccionistaPagina /> },
+            { path: "precos", element: <PrecosFaccao /> },
           ]),
           modulo("outsourcing", "outsourcing/envios/:id/romaneio", <Romaneio />),
           modulo("cadastros", "cadastros", <Cadastros />, [
@@ -145,9 +152,6 @@ export const rotas = createBrowserRouter([
             { path: "partes", element: <Partes /> },
             { path: "fichas", element: <Fichas /> },
             { path: "fichas/:id", element: <FichaPagina /> },
-            { path: "faccionistas", element: <Faccionistas /> },
-            { path: "faccionistas/:id", element: <FaccionistaPagina /> },
-            { path: "precos-faccao", element: <PrecosFaccao /> },
             { path: "tvs", element: <Tvs /> },
           ]),
           modulo("comercial", "comercial", <Comercial />),

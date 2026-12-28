@@ -6,6 +6,7 @@ import { Abas } from "@/components/abas/abas";
 import "./pcp.css";
 
 const ABAS = [
+  { caminho: "dashboard", rotulo: "Dashboard" },
   { caminho: "kanban", rotulo: "Kanban" },
   { caminho: "ocs", rotulo: "Ordens de corte" },
   { caminho: "ops", rotulo: "Ordens de produção" },

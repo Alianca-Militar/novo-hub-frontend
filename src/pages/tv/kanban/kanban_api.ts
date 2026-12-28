@@ -14,11 +14,15 @@ export type EstadoCard =
   | "preparado"
   | "embalando"
   | "aguardando_entrada"
-  | "devolvida";
+  | "devolvida"
+  | "montando"
+  | "na_faccao"
+  | "retornando";
 
 export interface CardKanban {
   /** "pacote": um pacote da OP numa etapa (Preparação, Estoque 2...). */
-  tipo: "oc" | "op" | "pacote" | "caixa";
+  /** "envio": um envio (romaneio ENV) para uma facção, na coluna Outsourcing. */
+  tipo: "oc" | "op" | "pacote" | "caixa" | "envio";
   id: number;
   codigo: string;
   referencia: string;
@@ -48,10 +52,13 @@ export interface CardKanban {
   destino?: "interno" | "outsourcing";
   /** OP: já entrou na embalagem. */
   embalando?: boolean;
-  /** Pacote: a OP dele. */
+  /** Pacote e envio: a OP dele. */
   op_id?: number;
-  /** OP no Outsourcing: envios ainda montando (o PCP pode fechar = saiu para a facção). */
-  envios_montando?: { id: number; codigo: string; faccionista: string; pacotes: number; pecas: number }[];
+  /** Só no card de envio: a facção, a OP e o prazo de retorno. `embaladas` = peças que já voltaram. */
+  faccionista?: string;
+  op_codigo?: string;
+  prazo_retorno?: string;
+  atrasado?: boolean;
 }
 
 export interface ColunaKanban {

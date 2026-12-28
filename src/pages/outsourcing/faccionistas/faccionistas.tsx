@@ -27,9 +27,9 @@ const VAZIO: DadosFaccionista = {
   observacoes: "",
 };
 
-/** Cadastros → Faccionistas: facções que recebem envios para costurar. Clicar abre o faccionista. */
+/** Produção › Outsourcing › Faccionistas: facções que recebem envios para costurar. Clicar abre o faccionista. */
 export function Faccionistas() {
-  const pode = usePermissao("cadastros");
+  const pode = usePermissao("outsourcing");
   const navegar = useNavigate();
   const [busca, setBusca] = useState("");
   const [status, setStatus] = useState<FiltrosFaccionistas["status"]>("ativos");

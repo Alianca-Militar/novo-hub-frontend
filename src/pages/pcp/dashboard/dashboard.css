@@ -1,0 +1,106 @@
+.pagina-dashboard-pcp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--espaco-3);
+
+    .cartao {
+      display: flex;
+      flex-direction: column;
+      padding: var(--espaco-4);
+      color: inherit;
+      text-decoration: none;
+
+      span,
+      small {
+        color: var(--cor-texto-suave);
+      }
+
+      strong {
+        font-size: 30px;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    a.cartao:hover {
+      border-color: var(--cor-marca-300);
+    }
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--espaco-4);
+  }
+
+  .bloco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+  }
+
+  .etapas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      align-items: center;
+      gap: var(--espaco-3);
+    }
+
+    .nome {
+      font-weight: 600;
+    }
+
+    .barra {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--cor-marca-50);
+
+      span {
+        display: block;
+        height: 100%;
+        border-radius: 6px;
+        background: var(--cor-marca-600);
+      }
+    }
+
+    .valor {
+      white-space: nowrap;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .ajuda {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+}

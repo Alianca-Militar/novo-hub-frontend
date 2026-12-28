@@ -1,7 +1,7 @@
 import { mensagemDeErro } from "@/shared";
 import { Pencil, Printer } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { usePermissao } from "@/auth/use_permissao";
 import { Busca } from "@/components/busca/busca";
@@ -29,10 +29,11 @@ import "../outsourcing.css";
  */
 export function Envios() {
   const pode = usePermissao("outsourcing");
+  const [parametros] = useSearchParams();
   const [filtros, setFiltros] = useState<FiltrosEnvios>({
     busca: "",
     status: "",
-    faccionista: "",
+    faccionista: parametros.get("faccionista") ?? "", // vindo do Dashboard
     atrasados: false,
     pagina: 1,
   });

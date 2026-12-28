@@ -214,6 +214,21 @@
       font-size: 17px;
     }
 
+    /* Envio para facção: a facção, a OP e o prazo. */
+    .faccao {
+      margin: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 15px;
+      color: var(--cor-marca-700);
+
+      &.atrasado {
+        color: var(--cor-erro);
+        font-weight: 700;
+      }
+    }
+
     /* OP de conjunto: onde está a irmã. */
     .conjunto {
       margin: 0;

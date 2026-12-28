@@ -5,6 +5,7 @@ import { useEffect, useState, type DragEvent } from "react";
 import { usePermissao } from "@/auth/use_permissao";
 import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
 
+import { LinhaFaccao } from "../../tv/kanban/kanban";
 import { useKanban, type CardKanban, type ColunaKanban } from "../../tv/kanban/kanban_api";
 import {
   useFecharCorte,
@@ -50,6 +51,9 @@ const ROTULO_ESTADO: Record<CardKanban["estado"], string> = {
   embalando: "Embalando",
   aguardando_entrada: "Aguardando entrada",
   devolvida: "Devolvida: não conferiu",
+  montando: "Montando envio",
+  na_faccao: "Na facção",
+  retornando: "Voltando",
 };
 
 function duracao(minutos: number) {
@@ -222,7 +226,7 @@ function Card({
 }) {
   const minutos = (agora - new Date(card.desde).getTime()) / 60_000;
   const variosSkus = new Set(card.pacotes.map((p) => p.sku)).size > 1;
-  const tipo = card.tipo === "caixa" ? null : card.tipo;
+  const tipo = card.tipo === "caixa" || card.tipo === "envio" ? null : card.tipo;
   const id = card.tipo === "pacote" ? card.pacote?.id : card.id;
   const meu: Arrasto | null =
     tipo && id ? { tipo, id, coluna, card, reordena: tipo === "oc" || tipo === "op" } : null;
@@ -288,14 +292,21 @@ function Card({
         <b>{card.referencia}</b> {card.descricao}
       </p>
       {card.conjunto && <p className="conjunto">{card.conjunto}</p>}
+      {card.tipo === "envio" && <LinhaFaccao card={card} />}
       <div className="rodape">
         <span className="estado">
           {ROTULO_ESTADO[card.estado]}
           {card.pacote && ` · ${card.pacote.sku}`}
-          {card.destino === "outsourcing" && card.tipo !== "caixa" && " · Outsourcing"}
+          {card.destino === "outsourcing" &&
+            card.tipo !== "caixa" &&
+            card.tipo !== "envio" &&
+            " · Outsourcing"}
         </span>
         <span className="pecas">
-          {card.estado === "embalando" ? `${card.embaladas ?? 0}/${card.pecas}` : card.pecas} pç
+          {card.estado === "embalando" || card.estado === "retornando"
+            ? `${card.embaladas ?? 0}/${card.pecas}`
+            : card.pecas}{" "}
+          pç
         </span>
       </div>
       {card.estado === "bipando" && (
@@ -337,20 +348,19 @@ function Card({
           )}
         </div>
       )}
-      {editar && card.envios_montando && card.envios_montando.length > 0 && (
-        <ul className="envios">
-          {card.envios_montando.map((envio) => (
-            <li key={envio.id}>
-              <span>
-                <b>{envio.codigo}</b> {envio.faccionista} · {envio.pacotes} pct · {envio.pecas} pç
-              </span>
-              <button type="button" className="botao botao-secundario" onClick={() => aoFecharEnvio(envio)}>
-                <Send size={14} />
-                Fechar envio
-              </button>
-            </li>
-          ))}
-        </ul>
+      {editar && card.tipo === "envio" && card.estado === "montando" && card.faccionista && (
+        <div className="acoes-card">
+          <button
+            type="button"
+            className="botao botao-secundario"
+            onClick={() =>
+              aoFecharEnvio({ id: card.id, codigo: card.codigo, faccionista: card.faccionista ?? "" })
+            }
+          >
+            <Send size={14} />
+            Fechar envio
+          </button>
+        </div>
       )}
     </article>
   );

@@ -150,3 +150,37 @@ export function dataCurta(iso: string | null) {
   const [ano, mes, dia] = iso.slice(0, 10).split("-");
   return `${dia}/${mes}/${ano}`;
 }
+
+/** Espelha o EnvioViewSet.painel do backend (Dashboard do Outsourcing): o que está em cada facção agora. */
+export interface LinhaPainel {
+  faccionista: { id: number; nome: string };
+  envios: number;
+  pecas: number;
+  atrasados: number;
+  pecas_atrasadas: number;
+  proximo_prazo: string | null;
+  enviado_desde: string | null;
+  /** Envios que já começaram a voltar (retorno parcial na embalagem). */
+  retorno_parcial: number;
+}
+
+export interface Painel {
+  faccoes: LinhaPainel[];
+  totais: {
+    faccoes: number;
+    envios: number;
+    pecas: number;
+    atrasados: number;
+    pecas_atrasadas: number;
+    retornados_mes: number;
+    boas_mes: number;
+  };
+}
+
+export function usePainel() {
+  return useQuery({
+    queryKey: [...CHAVE, "painel"],
+    queryFn: ({ signal }) => api.get<Painel>("/producao/envios/painel/", { sinal: signal }),
+    refetchInterval: 60_000,
+  });
+}

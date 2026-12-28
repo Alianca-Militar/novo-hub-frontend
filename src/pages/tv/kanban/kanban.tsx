@@ -22,6 +22,9 @@ const ROTULO_ESTADO: Record<CardKanban["estado"], string> = {
   embalando: "Embalando",
   aguardando_entrada: "Aguardando entrada",
   devolvida: "Devolvida: não conferiu",
+  montando: "Montando envio",
+  na_faccao: "Na facção",
+  retornando: "Voltando",
 };
 
 function useAgora(intervalo = 30_000) {
@@ -128,7 +131,7 @@ function Card({ card, agora }: { card: CardKanban; agora: number }) {
   const [feito, total] =
     card.estado === "bipando"
       ? [card.bipadas ?? 0, card.etiquetas ?? 0]
-      : card.estado === "embalando"
+      : card.estado === "embalando" || card.estado === "retornando"
         ? [card.embaladas ?? 0, card.pecas]
         : [0, 0];
   const progresso = total ? Math.round((feito / total) * 100) : null;
@@ -152,13 +155,17 @@ function Card({ card, agora }: { card: CardKanban; agora: number }) {
         <b>{card.referencia}</b> {card.descricao}
       </p>
       {card.conjunto && <p className="conjunto">{card.conjunto}</p>}
+      {card.tipo === "envio" && <LinhaFaccao card={card} />}
       <div className="rodape">
         <span className="estado">
           {ROTULO_ESTADO[card.estado]}
           {card.pacote && ` · ${card.pacote.sku}`}
         </span>
         <span className="pecas">
-          {card.estado === "embalando" ? `${card.embaladas ?? 0}/${card.pecas}` : card.pecas} pç
+          {card.estado === "embalando" || card.estado === "retornando"
+            ? `${card.embaladas ?? 0}/${card.pecas}`
+            : card.pecas}{" "}
+          pç
         </span>
       </div>
       {card.pacotes.length > 0 && (
@@ -182,5 +189,19 @@ function Card({ card, agora }: { card: CardKanban; agora: number }) {
         </div>
       )}
     </article>
+  );
+}
+
+/** Card de envio: a facção, a OP e o prazo (em vermelho se venceu). */
+export function LinhaFaccao({ card }: { card: CardKanban }) {
+  const prazo = card.prazo_retorno
+    ? card.prazo_retorno.slice(8, 10) + "/" + card.prazo_retorno.slice(5, 7)
+    : "";
+  return (
+    <p className={`faccao${card.atrasado ? " atrasado" : ""}`}>
+      <b>{card.faccionista}</b> · {card.op_codigo}
+      {prazo && ` · volta até ${prazo}`}
+      {card.atrasado && " (atrasado)"}
+    </p>
   );
 }

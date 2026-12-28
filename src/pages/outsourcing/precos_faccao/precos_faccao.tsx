@@ -27,9 +27,9 @@ function paraValor(texto: string): string | null {
   return Number.isNaN(numero) ? limpo : numero.toFixed(2);
 }
 
-/** Cadastros → Tabela de preços: quanto se paga à facção por peça de cada tipo. */
+/** Produção › Outsourcing › Tabela de preços: quanto se paga à facção por peça de cada tipo. */
 export function PrecosFaccao() {
-  const pode = usePermissao("cadastros");
+  const pode = usePermissao("outsourcing");
   const { data: precos, isPending, error } = usePrecosFaccao();
   const excluir = useExcluirPrecoFaccao();
   // undefined = formulário fechado; null = novo tipo; PrecoFaccao = editando.

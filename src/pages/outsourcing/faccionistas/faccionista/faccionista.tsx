@@ -11,10 +11,10 @@ import { formatarTelefone, useFaccionista, useSalvarFaccionista } from "../facci
 
 import "./faccionista.css";
 
-/** Cadastros → Faccionistas → um faccionista: os dados e os envios feitos para ele. */
+/** Produção › Outsourcing › Faccionistas → um faccionista: os dados e os envios feitos para ele. */
 export function FaccionistaPagina() {
   const id = Number(useParams().id);
-  const pode = usePermissao("cadastros");
+  const pode = usePermissao("outsourcing");
   const { data: faccionista, isPending, error } = useFaccionista(id);
   const alterarStatus = useSalvarFaccionista(id);
   const [editando, setEditando] = useState(false);
@@ -28,7 +28,7 @@ export function FaccionistaPagina() {
         {naoExiste
           ? "Faccionista não encontrado."
           : mensagemDeErro(error, "Não foi possível carregar o faccionista.")}{" "}
-        <Link to="/cadastros/faccionistas">Voltar para os faccionistas</Link>
+        <Link to="/outsourcing/faccionistas">Voltar para os faccionistas</Link>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export function FaccionistaPagina() {
 
   return (
     <div className="pagina-faccionista">
-      <Link to="/cadastros/faccionistas" className="botao-link voltar">
+      <Link to="/outsourcing/faccionistas" className="botao-link voltar">
         <ArrowLeft size={16} />
         Voltar
       </Link>
