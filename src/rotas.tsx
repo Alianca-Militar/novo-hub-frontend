@@ -37,6 +37,13 @@ import { Comercial } from "@/pages/comercial/comercial";
 import { DpRh } from "@/pages/dp_rh/dp_rh";
 import { NaoEncontrada } from "@/pages/erros/nao_encontrada/nao_encontrada";
 import { Estoque } from "@/pages/estoque/estoque";
+import { InventarioPagina } from "@/pages/estoque/inventario/inventario";
+import { Inventarios } from "@/pages/estoque/inventarios/inventarios";
+import { Movimentacoes } from "@/pages/estoque/movimentos/movimentos";
+import { PickingPagina } from "@/pages/estoque/picking/picking";
+import { Pickings } from "@/pages/estoque/pickings/pickings";
+import { ProdutoEstoque } from "@/pages/estoque/produto/produto";
+import { ProdutosEstoque } from "@/pages/estoque/produtos/produtos";
 import { Financeiro } from "@/pages/financeiro/financeiro";
 import { Home } from "@/pages/home/home";
 import { ManualGestao } from "@/pages/manual_gestao/manual_gestao";
@@ -131,7 +138,16 @@ export const rotas = createBrowserRouter([
           ]),
           modulo("comercial", "comercial", <Comercial />),
           modulo("financeiro", "financeiro", <Financeiro />),
-          modulo("estoque", "estoque", <Estoque />),
+          modulo("estoque", "estoque", <Estoque />, [
+            { index: true, element: <Navigate to="produtos" replace /> },
+            { path: "produtos", element: <ProdutosEstoque /> },
+            { path: "movimentos", element: <Movimentacoes /> },
+            { path: "inventarios", element: <Inventarios /> },
+            { path: "pickings", element: <Pickings /> },
+          ]),
+          modulo("estoque", "estoque/produtos/:id", <ProdutoEstoque />),
+          modulo("estoque", "estoque/inventarios/:id", <InventarioPagina />),
+          modulo("estoque", "estoque/pickings/:id", <PickingPagina />),
           modulo("dp-rh", "dp-rh", <DpRh />),
           modulo("marketing", "marketing", <Marketing />),
           modulo("manual-gestao", "manual-gestao", <ManualGestao />),

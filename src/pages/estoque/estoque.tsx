@@ -1,17 +1,34 @@
-import { Warehouse } from "lucide-react";
-
-import { EmConstrucao } from "@/components/em_construcao/em_construcao";
+import { NavLink, Outlet } from "react-router";
 
 import "./estoque.css";
 
+const ABAS = [
+  { caminho: "produtos", rotulo: "Produto acabado" },
+  { caminho: "movimentos", rotulo: "Movimentações" },
+  { caminho: "inventarios", rotulo: "Inventários" },
+  { caminho: "pickings", rotulo: "Pickings" },
+];
+
+/** Módulo Estoque: saldo de produto acabado, livro de movimentações, inventário e picking. */
 export function Estoque() {
   return (
     <div className="pagina-estoque">
-      <EmConstrucao
-        titulo="Estoque"
-        descricao="Produto acabado, matéria-prima, conferência e cargas."
-        icone={Warehouse}
-      />
+      <div className="cabecalho-pagina">
+        <div>
+          <h1>Estoque</h1>
+          <p>Produto acabado: entra pela Expedição, sai pelo picking e é acertado por inventário.</p>
+        </div>
+      </div>
+
+      <nav className="abas" aria-label="Estoque">
+        {ABAS.map((aba) => (
+          <NavLink key={aba.caminho} to={aba.caminho}>
+            {aba.rotulo}
+          </NavLink>
+        ))}
+      </nav>
+
+      <Outlet />
     </div>
   );
 }

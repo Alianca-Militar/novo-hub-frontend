@@ -1,3 +1,142 @@
-.pagina-estoque {
-  /* estilos da página Estoque */
+/* Layout do módulo e peças comuns às páginas do Estoque. */
+.pagina-estoque,
+.pagina-estoque-detalhe {
+  a.botao {
+    text-decoration: none;
+  }
+
+  .abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-1);
+    margin-bottom: var(--espaco-5);
+    border-bottom: 1px solid var(--cor-borda);
+
+    a {
+      margin-bottom: -1px;
+      padding: var(--espaco-2) var(--espaco-4);
+      border-bottom: 2px solid transparent;
+      color: var(--cor-texto-suave);
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--cor-marca-700);
+      }
+
+      &.active {
+        border-bottom-color: var(--cor-marca-700);
+        color: var(--cor-marca-700);
+      }
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+
+    select,
+    input[type="date"] {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+      color: var(--cor-texto);
+    }
+
+    .direita {
+      margin-left: auto;
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    .positivo {
+      color: var(--cor-sucesso);
+      font-weight: 600;
+    }
+
+    .negativo {
+      color: var(--cor-erro);
+      font-weight: 600;
+    }
+  }
+
+  .atualizando {
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+
+  .ajuda {
+    color: var(--cor-texto-suave);
+  }
+
+  .bloco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-5);
+    padding: var(--espaco-4);
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+  }
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--espaco-3);
+
+    div {
+      display: flex;
+      flex-direction: column;
+      padding: var(--espaco-3);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+
+      span {
+        font-size: 12px;
+        color: var(--cor-texto-suave);
+      }
+
+      strong {
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  .acoes-topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+  }
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+    margin-bottom: var(--espaco-3);
+    color: var(--cor-texto-suave);
+  }
 }
