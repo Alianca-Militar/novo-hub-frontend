@@ -5,33 +5,36 @@ import { useState } from "react";
 import { usePermissao } from "@/auth/use_permissao";
 
 import {
+  PARCEIRO,
   useAtualizarTiposCliente,
   useSalvarTiposCliente,
   useTiposCliente,
   type TipoCliente,
+  type TipoParceiro,
 } from "../clientes/clientes_api";
 
 import "../grupos_sap/grupos_sap.css";
 
-/** Cadastros › Tipos de cliente: de quais grupos de clientes do SAP o HUB traz os clientes. */
-export function TiposCliente() {
-  const { data: tipos, isPending, error } = useTiposCliente();
+/** Cadastros › Tipos de cliente / fornecedor: de quais grupos do SAP o HUB traz os parceiros. */
+export function TiposCliente({ tipo = "clientes" }: { tipo?: TipoParceiro }) {
+  const { data: tipos, isPending, error } = useTiposCliente(tipo);
   if (isPending) return <p className="carregando-tela">Carregando…</p>;
   if (error || !tipos) {
     return (
       <div className="alerta-erro" role="alert">
-        {mensagemDeErro(error, "Não foi possível carregar os tipos de cliente.")}
+        {mensagemDeErro(error, `Não foi possível carregar os tipos de ${PARCEIRO[tipo].singular}.`)}
       </div>
     );
   }
   const versao = tipos.map((t) => `${t.codigo}:${t.trazer}`).join("|");
-  return <Lista key={versao} tipos={tipos} />;
+  return <Lista key={versao} tipos={tipos} tipo={tipo} />;
 }
 
-function Lista({ tipos }: { tipos: TipoCliente[] }) {
+function Lista({ tipos, tipo }: { tipos: TipoCliente[]; tipo: TipoParceiro }) {
+  const txt = PARCEIRO[tipo];
   const podeEditar = usePermissao("cadastros")("editar");
-  const salvar = useSalvarTiposCliente();
-  const atualizar = useAtualizarTiposCliente();
+  const salvar = useSalvarTiposCliente(tipo);
+  const atualizar = useAtualizarTiposCliente(tipo);
   const [trazer, setTrazer] = useState<Record<number, boolean>>(() =>
     Object.fromEntries(tipos.map((t) => [t.codigo, t.trazer])),
   );
@@ -42,9 +45,9 @@ function Lista({ tipos }: { tipos: TipoCliente[] }) {
     <div className="pagina-grupos-sap">
       <div className="topo">
         <p>
-          Escolha de quais grupos de clientes do SAP (Consumidor final, Pessoa física, Privados - LP/LR…) o
-          HUB traz os clientes. Eles aparecem em <strong>Clientes</strong> e são atualizados a cada 15
-          minutos. Grupo novo no SAP entra como "Não trazer".
+          Escolha de quais grupos de {txt.plural} do SAP ({txt.exemplos}) o HUB traz os {txt.plural}. Eles
+          aparecem em <strong>{txt.Plural}</strong> e são atualizados a cada 15 minutos. Grupo novo no SAP
+          entra como "Não trazer".
         </p>
         {podeEditar && (
           <button
@@ -72,7 +75,7 @@ function Lista({ tipos }: { tipos: TipoCliente[] }) {
               <th className="numero">Cód.</th>
               <th>Grupo no SAP</th>
               <th>Trazer</th>
-              <th className="numero">Clientes no HUB</th>
+              <th className="numero">{txt.Plural} no HUB</th>
             </tr>
           </thead>
           <tbody>
@@ -111,7 +114,7 @@ function Lista({ tipos }: { tipos: TipoCliente[] }) {
             {mudados.length > 0
               ? `${mudados.length} ${mudados.length === 1 ? "grupo alterado" : "grupos alterados"}, não salvo`
               : salvar.isSuccess
-                ? "Salvo. Os clientes dos grupos novos chegam em instantes."
+                ? `Salvo. Os ${txt.plural} dos grupos novos chegam em instantes.`
                 : "Nada alterado"}
           </span>
           <button

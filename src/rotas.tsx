@@ -38,7 +38,9 @@ import { Tvs } from "@/pages/cadastros/tvs/tvs";
 import { Comercial } from "@/pages/comercial/comercial";
 import { DpRh } from "@/pages/dp_rh/dp_rh";
 import { NaoEncontrada } from "@/pages/erros/nao_encontrada/nao_encontrada";
+import { BordadoPedido } from "@/pages/demandas/bordados/bordado";
 import { Bordados } from "@/pages/demandas/bordados/bordados";
+import { ImprimirBordado, ImprimirConsolidado } from "@/pages/demandas/bordados/imprimir";
 import { Demandas } from "@/pages/demandas/demandas";
 import { DemandasLojas } from "@/pages/demandas/pedidos/pedidos";
 import { Relatorios } from "@/pages/demandas/relatorios/relatorios";
@@ -64,7 +66,10 @@ import { OcPagina } from "@/pages/pcp/oc/oc";
 import { OpPagina } from "@/pages/pcp/op/op";
 import { OrdensCorte } from "@/pages/pcp/ordens_corte/ordens_corte";
 import { OrdensProducao } from "@/pages/pcp/ordens_producao/ordens_producao";
-import { EmBreveLoja, EscolherLoja, LojaLayout } from "@/pages/lojas/lojas";
+import { DashboardLoja } from "@/pages/lojas/dashboard/dashboard";
+import { EscolherLoja, LojaLayout } from "@/pages/lojas/lojas";
+import { PedidoLoja } from "@/pages/lojas/pedido/pedido";
+import { PedidosLoja } from "@/pages/lojas/pedidos/pedidos";
 import { Envios } from "@/pages/outsourcing/envios/envios";
 import { Outsourcing } from "@/pages/outsourcing/outsourcing";
 import { DashboardOutsourcing } from "@/pages/outsourcing/dashboard/dashboard";
@@ -127,8 +132,11 @@ export const rotas = createBrowserRouter([
             { index: true, element: <Navigate to="demandas" replace /> },
             { path: "demandas", element: <DemandasLojas /> },
             { path: "bordados", element: <Bordados /> },
+            { path: "bordados/:id", element: <BordadoPedido /> },
             { path: "relatorios", element: <Relatorios /> },
           ]),
+          modulo("demandas", "demandas/bordados/consolidado", <ImprimirConsolidado />),
+          modulo("demandas", "demandas/bordados/:id/imprimir", <ImprimirBordado />),
           modulo("outsourcing", "outsourcing", <Outsourcing />, [
             { index: true, element: <Navigate to="dashboard" replace /> },
             { path: "dashboard", element: <DashboardOutsourcing /> },
@@ -158,13 +166,18 @@ export const rotas = createBrowserRouter([
             { path: "tvs", element: <Tvs /> },
             { path: "tipos-cliente", element: <TiposCliente /> },
             { path: "clientes", element: <Clientes /> },
+            { path: "tipos-fornecedor", element: <TiposCliente key="fornecedores" tipo="fornecedores" /> },
+            { path: "fornecedores", element: <Clientes key="fornecedores" tipo="fornecedores" /> },
           ]),
           modulo("lojas", "lojas", <EscolherLoja />),
           modulo("lojas", "lojas/:loja", <LojaLayout />, [
             { index: true, element: <Navigate to="dashboard" replace /> },
-            { path: "dashboard", element: <EmBreveLoja titulo="Dashboard da loja" /> },
-            { path: "pedidos", element: <EmBreveLoja titulo="Pedidos" /> },
-            { path: "historico", element: <EmBreveLoja titulo="Histórico" /> },
+            { path: "dashboard", element: <DashboardLoja /> },
+            { path: "pedidos", element: <PedidosLoja /> },
+            { path: "pedidos/:id", element: <PedidoLoja /> },
+            { path: "personalizados", element: <PedidosLoja tipo="personalizado" /> },
+            { path: "personalizados/:id", element: <PedidoLoja /> },
+            { path: "historico", element: <PedidosLoja historico /> },
           ]),
           modulo("comercial", "comercial", <Comercial />),
           modulo("financeiro", "financeiro", <Financeiro />),

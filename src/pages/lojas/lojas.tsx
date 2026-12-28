@@ -3,7 +3,6 @@ import { Store } from "lucide-react";
 import { Link, Navigate, Outlet, useNavigate, useParams } from "react-router";
 
 import { Abas } from "@/components/abas/abas";
-import { EmConstrucao } from "@/components/em_construcao/em_construcao";
 
 import { useMinhasLojas } from "./lojas_api";
 
@@ -12,6 +11,7 @@ import "./lojas.css";
 const ABAS = [
   { caminho: "dashboard", rotulo: "Dashboard" },
   { caminho: "pedidos", rotulo: "Pedidos" },
+  { caminho: "personalizados", rotulo: "Personalizados" },
   { caminho: "historico", rotulo: "Histórico" },
 ];
 
@@ -89,15 +89,5 @@ export function LojaLayout() {
       <Abas abas={ABAS} rotulo="Loja" />
       <Outlet />
     </div>
-  );
-}
-
-export function EmBreveLoja({ titulo }: { titulo: string }) {
-  return (
-    <EmConstrucao
-      titulo={titulo}
-      descricao="Chega na próxima etapa da S14 (pedidos das lojas)."
-      icone={Store}
-    />
   );
 }

@@ -1,0 +1,235 @@
+/* Produção › Demandas: demandas das lojas e bordados. */
+.pagina-demandas-lojas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--espaco-3);
+
+    .cartao {
+      display: flex;
+      flex-direction: column;
+      padding: var(--espaco-4);
+      border-left: 4px solid var(--cor-marca-200);
+
+      strong {
+        font-size: 26px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      span {
+        color: var(--cor-texto-suave);
+        font-size: 13px;
+      }
+
+      &.alerta {
+        border-left-color: var(--cor-destaque);
+      }
+
+      &.positivo {
+        border-left-color: var(--cor-sucesso);
+      }
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    select {
+      width: auto;
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+    }
+  }
+
+  .empurra {
+    margin-left: auto;
+  }
+
+  .alternar {
+    display: flex;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: var(--raio);
+    background: var(--cor-marca-50);
+
+    button {
+      padding: var(--espaco-1) var(--espaco-3);
+      border: none;
+      border-radius: var(--raio);
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      color: var(--cor-texto-suave);
+      cursor: pointer;
+
+      &.ativo {
+        background: var(--cor-superficie);
+        color: var(--cor-texto);
+        box-shadow: var(--sombra-cartao);
+      }
+    }
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .atualizando {
+    opacity: 0.6;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .destaque {
+      font-weight: 700;
+      color: var(--cor-marca-700);
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    .obs {
+      color: var(--cor-destaque-escuro);
+    }
+
+    .etiqueta {
+      margin-left: var(--espaco-1);
+    }
+
+    tr.urgente td:first-child {
+      box-shadow: inset 3px 0 0 var(--cor-erro);
+    }
+
+    tr.clicavel {
+      cursor: pointer;
+    }
+
+    tr.sublinha td {
+      background: var(--cor-marca-50);
+      font-size: 13px;
+    }
+
+    tr.feita td {
+      color: var(--cor-texto-suave);
+    }
+
+    .texto-bordado {
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .ops {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--espaco-1);
+
+      .etiqueta {
+        margin: 0;
+        text-decoration: none;
+      }
+    }
+
+    .sem-op {
+      color: var(--cor-erro);
+      font-size: 13px;
+    }
+  }
+
+  .cabecalho-bordado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+
+      .etiqueta {
+        margin-left: var(--espaco-2);
+      }
+    }
+  }
+
+  .alerta-aviso {
+    padding: var(--espaco-3);
+    border-radius: var(--raio);
+    background: color-mix(in srgb, var(--cor-destaque) 18%, #fff);
+    color: var(--cor-destaque-escuro);
+  }
+
+  .dados-pedido {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-4);
+
+    .largo {
+      grid-column: 1 / -1;
+    }
+
+    dt {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+
+      &.falta {
+        color: var(--cor-erro);
+      }
+    }
+  }
+
+  .titulo-base {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-3) var(--espaco-4);
+    font-size: 15px;
+
+    small {
+      margin-left: auto;
+      color: var(--cor-texto-suave);
+      font-weight: 400;
+    }
+  }
+}
+
+/* Folha impressa (usa a folha A4 da OC). */
+.folha-bordado {
+  table {
+    margin-top: var(--espaco-3);
+  }
+
+  .marca {
+    width: 32px;
+    text-align: center;
+  }
+
+  .texto-bordado {
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}

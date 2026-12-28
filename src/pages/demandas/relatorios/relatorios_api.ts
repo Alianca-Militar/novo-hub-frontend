@@ -18,6 +18,8 @@ export interface LinhaNecessidade {
   reservado: number;
   cobertura: number;
   minimo: number;
+  /** Peças pendentes de produção nos pedidos das lojas. */
+  pedidos_lojas: number;
   critico: number;
   /** Cobertura abaixo do estoque crítico. */
   critica: boolean;

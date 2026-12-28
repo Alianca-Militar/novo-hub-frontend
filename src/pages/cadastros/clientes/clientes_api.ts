@@ -4,7 +4,7 @@ import { api } from "@/api";
 
 import type { Pagina } from "../produtos/produtos_api";
 
-/** Espelha apps/cadastros/api/views_clientes.py. */
+/** Espelha apps/cadastros/api/views_clientes.py (clientes e fornecedores). */
 export interface TipoCliente {
   codigo: number;
   nome: string;
@@ -37,29 +37,53 @@ export interface UltimaSincronizacao {
   desativados: number;
 }
 
-const CHAVE = ["cadastros", "clientes"] as const;
+/** Clientes e fornecedores usam as mesmas telas: muda só o endereço e os textos. */
+export type TipoParceiro = "clientes" | "fornecedores";
 
-export function useTiposCliente() {
+export const PARCEIRO = {
+  clientes: {
+    tipos: "/cadastros/tipos-cliente/",
+    lista: "/cadastros/clientes/",
+    singular: "cliente",
+    plural: "clientes",
+    Plural: "Clientes",
+    abaTipos: "Tipos de cliente",
+    exemplos: "Consumidor final, Pessoa física, Privados - LP/LR…",
+  },
+  fornecedores: {
+    tipos: "/cadastros/tipos-fornecedor/",
+    lista: "/cadastros/fornecedores/",
+    singular: "fornecedor",
+    plural: "fornecedores",
+    Plural: "Fornecedores",
+    abaTipos: "Tipos de fornecedor",
+    exemplos: "tecidos, aviamentos, serviços…",
+  },
+} as const;
+
+const chave = (tipo: TipoParceiro) => ["cadastros", tipo] as const;
+
+export function useTiposCliente(tipo: TipoParceiro = "clientes") {
   return useQuery({
-    queryKey: [...CHAVE, "tipos"],
-    queryFn: ({ signal }) => api.get<TipoCliente[]>("/cadastros/tipos-cliente/", { sinal: signal }),
+    queryKey: [...chave(tipo), "tipos"],
+    queryFn: ({ signal }) => api.get<TipoCliente[]>(PARCEIRO[tipo].tipos, { sinal: signal }),
   });
 }
 
-export function useSalvarTiposCliente() {
+export function useSalvarTiposCliente(tipo: TipoParceiro = "clientes") {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (trazer: Record<number, boolean>) =>
-      api.post<TipoCliente[]>("/cadastros/tipos-cliente/salvar/", { trazer }),
-    onSuccess: (tipos) => queryClient.setQueryData([...CHAVE, "tipos"], tipos),
+      api.post<TipoCliente[]>(`${PARCEIRO[tipo].tipos}salvar/`, { trazer }),
+    onSuccess: (tipos) => queryClient.setQueryData([...chave(tipo), "tipos"], tipos),
   });
 }
 
-export function useAtualizarTiposCliente() {
+export function useAtualizarTiposCliente(tipo: TipoParceiro = "clientes") {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => api.post<TipoCliente[]>("/cadastros/tipos-cliente/atualizar/", {}),
-    onSuccess: (tipos) => queryClient.setQueryData([...CHAVE, "tipos"], tipos),
+    mutationFn: () => api.post<TipoCliente[]>(`${PARCEIRO[tipo].tipos}atualizar/`, {}),
+    onSuccess: (tipos) => queryClient.setQueryData([...chave(tipo), "tipos"], tipos),
   });
 }
 
@@ -70,15 +94,15 @@ export interface FiltrosClientes {
   pagina: number;
 }
 
-export function useClientes(filtros: FiltrosClientes) {
+export function useClientes(filtros: FiltrosClientes, tipo: TipoParceiro = "clientes") {
   const params = new URLSearchParams({ status: filtros.status, page: String(filtros.pagina) });
   if (filtros.busca.trim()) params.set("busca", filtros.busca.trim());
   if (filtros.grupo) params.set("grupo", filtros.grupo);
   return useQuery({
-    queryKey: [...CHAVE, "lista", params.toString()],
+    queryKey: [...chave(tipo), "lista", params.toString()],
     queryFn: ({ signal }) =>
       api.get<Pagina<Cliente> & { ultima_sincronizacao: UltimaSincronizacao | null }>(
-        `/cadastros/clientes/?${params}`,
+        `${PARCEIRO[tipo].lista}?${params}`,
         {
           sinal: signal,
         },
@@ -87,10 +111,10 @@ export function useClientes(filtros: FiltrosClientes) {
   });
 }
 
-export function useSincronizarClientes() {
+export function useSincronizarClientes(tipo: TipoParceiro = "clientes") {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => api.post<{ detail: string }>("/cadastros/clientes/sincronizar/", {}),
-    onSuccess: () => setTimeout(() => void queryClient.invalidateQueries({ queryKey: CHAVE }), 5000),
+    mutationFn: () => api.post<{ detail: string }>(`${PARCEIRO[tipo].lista}sincronizar/`, {}),
+    onSuccess: () => setTimeout(() => void queryClient.invalidateQueries({ queryKey: chave(tipo) }), 5000),
   });
 }

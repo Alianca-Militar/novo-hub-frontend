@@ -14,8 +14,9 @@ import "./relatorios.css";
 const MAX_SKUS_OC = 99;
 
 /**
- * Produção › Demandas › Relatórios → Necessidade de produção: SKUs abaixo do estoque mínimo e quanto produzir para voltar a ele.
- * cobertura = saldo + em produção + na facção − reservado; necessidade = mínimo − cobertura.
+ * Produção › Demandas › Relatórios → Necessidade de produção: o que produzir para voltar ao mínimo e atender os
+ * pedidos das lojas. cobertura = saldo + em produção + na facção − reservado;
+ * necessidade = mínimo + pedidos das lojas − cobertura.
  * Marca os SKUs, ajusta as quantidades e cria a OC.
  */
 export function Relatorios() {
@@ -79,8 +80,9 @@ export function Relatorios() {
   return (
     <div className="pagina-necessidade">
       <p className="ajuda">
-        SKUs abaixo do estoque mínimo (definido na tela do SKU, em Estoque). Cobertura = saldo + em produção +
-        na facção − reservado em pickings. Necessidade = mínimo − cobertura.
+        SKUs abaixo do estoque mínimo (definido na tela do SKU, em Estoque) ou com pedido de loja esperando
+        produção. Cobertura = saldo + em produção + na facção − reservado. Necessidade = mínimo + pedidos das
+        lojas − cobertura.
       </p>
 
       <div className="filtros">
@@ -154,6 +156,7 @@ export function Relatorios() {
               <th className="numero">Reservado</th>
               <th className="numero">Cobertura</th>
               <th className="numero">Mínimo</th>
+              <th className="numero">Pedidos lojas</th>
               <th className="numero">Necessidade</th>
               {pode("criar") && <th className="numero">Na OC</th>}
             </tr>
@@ -161,16 +164,16 @@ export function Relatorios() {
           <tbody>
             {isPending && (
               <tr>
-                <td className="vazio" colSpan={11}>
+                <td className="vazio" colSpan={12}>
                   Calculando…
                 </td>
               </tr>
             )}
             {data && visiveis.length === 0 && (
               <tr>
-                <td className="vazio" colSpan={11}>
+                <td className="vazio" colSpan={12}>
                   {data.itens.length === 0
-                    ? "Nenhum SKU abaixo do mínimo. Defina o estoque mínimo na tela do SKU (Estoque)."
+                    ? "Nada a produzir: nenhum SKU abaixo do mínimo nem pedido de loja pendente."
                     : "Nenhum SKU com esses filtros."}
                 </td>
               </tr>
@@ -201,7 +204,8 @@ export function Relatorios() {
                   <td className="numero">{i.em_faccao || ""}</td>
                   <td className="numero">{i.reservado || ""}</td>
                   <td className="numero">{i.cobertura}</td>
-                  <td className="numero">{i.minimo}</td>
+                  <td className="numero">{i.minimo || ""}</td>
+                  <td className="numero">{i.pedidos_lojas || ""}</td>
                   <td className="numero destaque">
                     {i.necessidade}
                     {i.critica && <span className="etiqueta perigo">crítico</span>}

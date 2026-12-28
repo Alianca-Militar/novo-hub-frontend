@@ -6,12 +6,20 @@ import { usePermissao } from "@/auth/use_permissao";
 import { Busca } from "@/components/busca/busca";
 import { Paginacao } from "@/components/paginacao/paginacao";
 
-import { useClientes, useSincronizarClientes, useTiposCliente, type FiltrosClientes } from "./clientes_api";
+import {
+  PARCEIRO,
+  useClientes,
+  useSincronizarClientes,
+  useTiposCliente,
+  type FiltrosClientes,
+  type TipoParceiro,
+} from "./clientes_api";
 
 import "./clientes.css";
 
-/** Cadastros › Clientes: os clientes que vieram do SAP (dos tipos marcados em Tipos de cliente). Só leitura. */
-export function Clientes() {
+/** Cadastros › Clientes / Fornecedores: os parceiros que vieram do SAP (dos tipos marcados). Só leitura. */
+export function Clientes({ tipo = "clientes" }: { tipo?: TipoParceiro }) {
+  const txt = PARCEIRO[tipo];
   const [filtros, setFiltros] = useState<FiltrosClientes>({
     busca: "",
     grupo: "",
@@ -19,9 +27,9 @@ export function Clientes() {
     pagina: 1,
   });
   const buscaAdiada = useDeferredValue(filtros.busca);
-  const { data, error, isPending, isFetching } = useClientes({ ...filtros, busca: buscaAdiada });
-  const { data: tipos } = useTiposCliente();
-  const sincronizar = useSincronizarClientes();
+  const { data, error, isPending, isFetching } = useClientes({ ...filtros, busca: buscaAdiada }, tipo);
+  const { data: tipos } = useTiposCliente(tipo);
+  const sincronizar = useSincronizarClientes(tipo);
   const podeEditar = usePermissao("cadastros")("editar");
   const ultima = data?.ultima_sincronizacao;
 
@@ -38,7 +46,7 @@ export function Clientes() {
           placeholder="Código, nome ou CPF/CNPJ"
         />
         <select
-          aria-label="Tipo de cliente"
+          aria-label={`Tipo de ${txt.singular}`}
           value={filtros.grupo}
           onChange={(e) => filtrar({ grupo: e.target.value })}
         >
@@ -80,7 +88,7 @@ export function Clientes() {
 
       {(error ?? sincronizar.error) && (
         <div className="alerta-erro" role="alert">
-          {mensagemDeErro(error ?? sincronizar.error, "Não foi possível carregar os clientes.")}
+          {mensagemDeErro(error ?? sincronizar.error, `Não foi possível carregar os ${txt.plural}.`)}
         </div>
       )}
       {ultima?.situacao === "erro" && (
@@ -92,7 +100,7 @@ export function Clientes() {
           <thead>
             <tr>
               <th>Código</th>
-              <th>Cliente</th>
+              <th>{txt.singular === "cliente" ? "Cliente" : "Fornecedor"}</th>
               <th>Tipo</th>
               <th>CPF/CNPJ</th>
               <th>Cidade</th>
@@ -110,7 +118,7 @@ export function Clientes() {
             {data?.results.length === 0 && (
               <tr>
                 <td className="vazio" colSpan={6}>
-                  Nenhum cliente. Marque os tipos que o HUB traz em <strong>Tipos de cliente</strong>.
+                  Nenhum {txt.singular}. Marque os tipos que o HUB traz em <strong>{txt.abaTipos}</strong>.
                 </td>
               </tr>
             )}
@@ -139,7 +147,7 @@ export function Clientes() {
           porPagina={100}
           pagina={filtros.pagina}
           aoMudar={(pagina) => filtrar({ pagina })}
-          rotulo="clientes"
+          rotulo={txt.plural}
         />
       )}
     </div>

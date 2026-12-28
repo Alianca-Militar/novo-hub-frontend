@@ -1,0 +1,212 @@
+/* Páginas da loja (dashboard, pedidos, pedido). */
+.pagina-loja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--espaco-3);
+
+    .cartao {
+      display: flex;
+      flex-direction: column;
+      padding: var(--espaco-4);
+
+      span,
+      small {
+        color: var(--cor-texto-suave);
+      }
+
+      strong {
+        font-size: 30px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      &.alerta strong {
+        color: var(--cor-erro);
+      }
+
+      &.positivo strong {
+        color: var(--cor-sucesso);
+      }
+    }
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+
+    .direita {
+      margin-left: auto;
+    }
+  }
+
+  .bloco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+  }
+
+  .ajuda {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  .tabela-rolagem {
+    overflow-x: auto;
+  }
+
+  .tabela {
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    .etiqueta {
+      margin-left: var(--espaco-1);
+    }
+  }
+
+  .form-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--espaco-3);
+
+    select,
+    input {
+      padding: var(--espaco-2) var(--espaco-3);
+      border: 1px solid var(--cor-marca-200);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      font: inherit;
+    }
+  }
+
+  .camisas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+
+    .linha-camisa {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--espaco-2);
+      align-items: center;
+    }
+  }
+
+  .acoes-topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+  }
+
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-1);
+    color: var(--cor-texto-suave);
+  }
+
+  .resultados-busca {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+  }
+
+  .campo-quantidade {
+    width: 90px;
+    padding: var(--espaco-1) var(--espaco-2);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    font: inherit;
+    text-align: right;
+  }
+
+  tr.sem-quantidade .campo-quantidade {
+    border-color: var(--cor-destaque);
+    background: color-mix(in srgb, var(--cor-destaque) 12%, #fff);
+  }
+
+  .escolher-camisa {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+
+    input {
+      width: 100%;
+    }
+
+    ul {
+      position: absolute;
+      z-index: 5;
+      top: 100%;
+      right: 0;
+      left: 0;
+      max-height: 240px;
+      margin: 2px 0 0;
+      padding: var(--espaco-1);
+      overflow-y: auto;
+      list-style: none;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra-cartao);
+    }
+
+    button {
+      width: 100%;
+      padding: var(--espaco-1) var(--espaco-2);
+      border: none;
+      background: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--cor-marca-50);
+      }
+    }
+
+    small {
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .camisa-escolhida {
+    flex: 1;
+    min-width: 240px;
+    font-weight: 600;
+  }
+
+  .bloco-largo {
+    flex-basis: 100%;
+  }
+
+  .historico {
+    margin: 0;
+    padding-left: var(--espaco-4);
+
+    li {
+      margin-bottom: var(--espaco-1);
+    }
+  }
+}
