@@ -1,5 +1,6 @@
 import { pode, type Usuario } from "@/shared";
 import {
+  BadgeCheck,
   BookOpen,
   Briefcase,
   ClipboardList,
@@ -69,6 +70,7 @@ export const SECOES_MENU: SecaoMenu[] = [
           { rotulo: "B2B", caminho: "/comercial", icone: Briefcase, modulo: "comercial" },
         ],
       },
+      { rotulo: "Aprovações", caminho: "/aprovacoes", icone: BadgeCheck, modulo: "aprovacoes" },
       { rotulo: "Financeiro", caminho: "/financeiro", icone: Landmark, modulo: "financeiro" },
       { rotulo: "Estoque", caminho: "/estoque", icone: Warehouse, modulo: "estoque" },
       { rotulo: "DP / RH", caminho: "/dp-rh", icone: Users, modulo: "dp-rh" },

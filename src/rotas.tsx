@@ -43,16 +43,23 @@ import { Bordados } from "@/pages/demandas/bordados/bordados";
 import { ImprimirBordado, ImprimirConsolidado } from "@/pages/demandas/bordados/imprimir";
 import { Demandas } from "@/pages/demandas/demandas";
 import { DemandasLojas } from "@/pages/demandas/pedidos/pedidos";
-import { Relatorios } from "@/pages/demandas/relatorios/relatorios";
+import { PedidoDemanda } from "@/pages/demandas/pedido/pedido";
+import { ImprimirPedidoDemanda } from "@/pages/demandas/pedido/imprimir";
+import { EmProducao } from "@/pages/demandas/relatorios/em_producao";
+import { Necessidade, Relatorios } from "@/pages/demandas/relatorios/relatorios";
 import { Estoque } from "@/pages/estoque/estoque";
 import { InventarioPagina } from "@/pages/estoque/inventario/inventario";
 import { Inventarios } from "@/pages/estoque/inventarios/inventarios";
 import { Movimentacoes } from "@/pages/estoque/movimentos/movimentos";
 import { PickingPagina } from "@/pages/estoque/picking/picking";
 import { Pickings } from "@/pages/estoque/pickings/pickings";
+import { SepararPedidos } from "@/pages/estoque/separar/separar";
+import { SugestoesMinimo } from "@/pages/estoque/sugestoes/sugestoes";
 import { ProdutoEstoque } from "@/pages/estoque/produto/produto";
 import { ProdutosEstoque } from "@/pages/estoque/produtos/produtos";
 import { Financeiro } from "@/pages/financeiro/financeiro";
+import { NfCarga } from "@/pages/financeiro/nf/nf";
+import { NfsPendentes } from "@/pages/financeiro/nf/nfs";
 import { Home } from "@/pages/home/home";
 import { ManualGestao } from "@/pages/manual_gestao/manual_gestao";
 import { Marketing } from "@/pages/marketing/marketing";
@@ -70,6 +77,14 @@ import { DashboardLoja } from "@/pages/lojas/dashboard/dashboard";
 import { EscolherLoja, LojaLayout } from "@/pages/lojas/lojas";
 import { PedidoLoja } from "@/pages/lojas/pedido/pedido";
 import { PedidosLoja } from "@/pages/lojas/pedidos/pedidos";
+import { SolicitacoesCompra } from "@/pages/lojas/compras/compras";
+import { NovaSolicitacaoCompra } from "@/pages/lojas/compras/nova";
+import { SolicitacaoCompraLoja } from "@/pages/lojas/compras/solicitacao";
+import { AprovacaoCompra, AprovacaoCompras, Aprovacoes } from "@/pages/aprovacoes/aprovacoes";
+import { ProdutosLoja } from "@/pages/cadastros/produtos_loja/produtos_loja";
+import { DeParaFornecedor } from "@/pages/cadastros/de_para/de_para";
+import { ConferenciaCompra } from "@/pages/lojas/conferencia/conferencia";
+import { ConferenciasCompra } from "@/pages/lojas/conferencia/conferencias";
 import { Envios } from "@/pages/outsourcing/envios/envios";
 import { Outsourcing } from "@/pages/outsourcing/outsourcing";
 import { DashboardOutsourcing } from "@/pages/outsourcing/dashboard/dashboard";
@@ -133,8 +148,18 @@ export const rotas = createBrowserRouter([
             { path: "demandas", element: <DemandasLojas /> },
             { path: "bordados", element: <Bordados /> },
             { path: "bordados/:id", element: <BordadoPedido /> },
-            { path: "relatorios", element: <Relatorios /> },
+            { path: "pedidos/:id", element: <PedidoDemanda /> },
+            {
+              path: "relatorios",
+              element: <Relatorios />,
+              children: [
+                { index: true, element: <Navigate to="necessidade" replace /> },
+                { path: "necessidade", element: <Necessidade /> },
+                { path: "em-producao", element: <EmProducao /> },
+              ],
+            },
           ]),
+          modulo("demandas", "demandas/pedidos/:id/imprimir", <ImprimirPedidoDemanda />),
           modulo("demandas", "demandas/bordados/consolidado", <ImprimirConsolidado />),
           modulo("demandas", "demandas/bordados/:id/imprimir", <ImprimirBordado />),
           modulo("outsourcing", "outsourcing", <Outsourcing />, [
@@ -168,6 +193,8 @@ export const rotas = createBrowserRouter([
             { path: "clientes", element: <Clientes /> },
             { path: "tipos-fornecedor", element: <TiposCliente key="fornecedores" tipo="fornecedores" /> },
             { path: "fornecedores", element: <Clientes key="fornecedores" tipo="fornecedores" /> },
+            { path: "produtos-loja", element: <ProdutosLoja /> },
+            { path: "de-para-fornecedor", element: <DeParaFornecedor /> },
           ]),
           modulo("lojas", "lojas", <EscolherLoja />),
           modulo("lojas", "lojas/:loja", <LojaLayout />, [
@@ -178,15 +205,31 @@ export const rotas = createBrowserRouter([
             { path: "personalizados", element: <PedidosLoja tipo="personalizado" /> },
             { path: "personalizados/:id", element: <PedidoLoja /> },
             { path: "historico", element: <PedidosLoja historico /> },
+            { path: "compras", element: <SolicitacoesCompra /> },
+            { path: "compras/nova", element: <NovaSolicitacaoCompra /> },
+            { path: "compras/:id", element: <SolicitacaoCompraLoja /> },
+            { path: "conferencia", element: <ConferenciasCompra /> },
+            { path: "conferencia/:id", element: <ConferenciaCompra /> },
+          ]),
+          modulo("aprovacoes", "aprovacoes", <Aprovacoes />, [
+            { index: true, element: <Navigate to="compras" replace /> },
+            { path: "compras", element: <AprovacaoCompras /> },
+            { path: "compras/:id", element: <AprovacaoCompra /> },
           ]),
           modulo("comercial", "comercial", <Comercial />),
-          modulo("financeiro", "financeiro", <Financeiro />),
+          modulo("financeiro", "financeiro", <Financeiro />, [
+            { index: true, element: <Navigate to="nf" replace /> },
+            { path: "nf", element: <NfsPendentes /> },
+            { path: "nf/:id", element: <NfCarga /> },
+          ]),
           modulo("estoque", "estoque", <Estoque />, [
             { index: true, element: <Navigate to="produtos" replace /> },
             { path: "produtos", element: <ProdutosEstoque /> },
             { path: "movimentos", element: <Movimentacoes /> },
             { path: "inventarios", element: <Inventarios /> },
+            { path: "separar", element: <SepararPedidos /> },
             { path: "pickings", element: <Pickings /> },
+            { path: "sugestoes", element: <SugestoesMinimo /> },
           ]),
           modulo("estoque", "estoque/produtos/:id", <ProdutoEstoque />),
           modulo("estoque", "estoque/inventarios/:id", <InventarioPagina />),

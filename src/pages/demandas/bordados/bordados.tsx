@@ -8,7 +8,8 @@ import { FiltroLoja } from "../pedidos/pedidos";
 
 import "../demandas.css";
 
-/** Produção › Demandas › Bordados: pedidos com camisas bordadas, quantas faltam bordar e a impressão consolidada. */
+/** Produção › Demandas › Bordados: pedidos com camisas bordadas ou personalizados (é o mesmo trabalho), quantas
+ * peças faltam e a impressão consolidada. */
 export function Bordados() {
   const [loja, setLoja] = useState("");
   const [situacao, setSituacao] = useState<SituacaoBordado>("abertos");
@@ -25,11 +26,11 @@ export function Bordados() {
         </div>
         <div className="cartao">
           <strong>{t?.camisas ?? "—"}</strong>
-          <span>Camisas</span>
+          <span>Peças</span>
         </div>
         <div className="cartao positivo">
           <strong>{t?.bordadas ?? "—"}</strong>
-          <span>Já bordadas</span>
+          <span>Já feitas</span>
         </div>
         <div className={`cartao ${t?.faltando ? "alerta" : ""}`}>
           <strong>{t?.faltando ?? "—"}</strong>
@@ -65,8 +66,8 @@ export function Bordados() {
             <tr>
               <th>Pedido</th>
               <th>Status</th>
-              <th className="numero">Camisas</th>
-              <th className="numero">Bordadas</th>
+              <th className="numero">Peças</th>
+              <th className="numero">Feitas</th>
               <th className="numero">Faltando</th>
               <th>Enviado</th>
               <th>Entregar até</th>
@@ -76,7 +77,7 @@ export function Bordados() {
             {(data?.pedidos.length ?? 0) === 0 && (
               <tr>
                 <td className="vazio" colSpan={7}>
-                  {isPending ? "Carregando…" : "Nenhum pedido de camisa bordada."}
+                  {isPending ? "Carregando…" : "Nenhum pedido de bordado ou personalizado."}
                 </td>
               </tr>
             )}
@@ -89,6 +90,7 @@ export function Bordados() {
                 <td>
                   <strong>{p.codigo}</strong>
                   {p.urgente && <span className="etiqueta perigo">urgente</span>}
+                  {p.tipo === "personalizado" && <span className="etiqueta destaque">personalizado</span>}
                   {p.impresso_em && <span className="etiqueta">impresso</span>}
                   <small>{p.loja.sigla ?? p.loja.nome}</small>
                 </td>

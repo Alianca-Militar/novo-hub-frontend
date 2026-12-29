@@ -13,6 +13,8 @@ const ABAS = [
   { caminho: "pedidos", rotulo: "Pedidos" },
   { caminho: "personalizados", rotulo: "Personalizados" },
   { caminho: "historico", rotulo: "Histórico" },
+  { caminho: "compras", rotulo: "Solicitação de compra" },
+  { caminho: "conferencia", rotulo: "Conferência de compras" },
 ];
 
 /** Comercial › Lojas (/lojas): com uma loja só, entra direto nela; com várias, escolhe. */

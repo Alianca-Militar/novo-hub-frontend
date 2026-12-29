@@ -41,21 +41,22 @@ function Link({ item: { caminho, rotulo, icone: Icone } }: { item: ItemMenu }) {
   );
 }
 
-/** Grupo com submódulos (ex.: Produção). Começa aberto; abre sozinho se a página atual é de um submódulo. */
+/** Grupo com submódulos (ex.: Produção). Sempre começa fechado e só abre no clique; fica destacado quando a
+ * página atual é de um submódulo. */
 function Grupo({ item }: { item: ItemMenu }) {
   const { pathname } = useLocation();
   const dentro = item.filhos?.some((f) => pathname.startsWith(f.caminho)) ?? false;
-  const [aberto, setAberto] = useState(true);
+  const [aberto, setAberto] = useState(false);
   const Icone = item.icone;
 
   return (
     <div className={`grupo${dentro ? " ativo" : ""}`}>
-      <button type="button" aria-expanded={aberto || dentro} onClick={() => setAberto(!aberto)}>
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
         <Icone size={18} />
         {item.rotulo}
         <ChevronDown size={16} className="seta" />
       </button>
-      {(aberto || dentro) && (
+      {aberto && (
         <div className="filhos">
           {item.filhos?.map((filho) => (
             <Link key={filho.caminho} item={filho} />

@@ -5,6 +5,7 @@ import { useDeferredValue, useState, type InputHTMLAttributes } from "react";
 import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
 
 import {
+  buscarNoNfecloud,
   mascaraCep,
   mascaraCnpj,
   UFS,
@@ -130,6 +131,7 @@ const VAZIA: DadosLoja = {
   ativa: true,
   sap_codigo: "",
   sap_nome: "",
+  nfecloud_id: "",
 };
 
 function JanelaLoja({ loja, aoFechar }: { loja?: Loja; aoFechar: () => void }) {
@@ -139,6 +141,22 @@ function JanelaLoja({ loja, aoFechar }: { loja?: Loja; aoFechar: () => void }) {
   const municipios = useMunicipios(dados.uf);
   const salvar = useSalvarLoja(loja?.id);
   const erros = errosDosCampos(salvar.error);
+  const [nfecloud, setNfecloud] = useState<{ buscando: boolean; mensagem: string; erro: boolean }>({
+    buscando: false,
+    mensagem: "",
+    erro: false,
+  });
+
+  async function buscarNfecloud() {
+    setNfecloud({ buscando: true, mensagem: "", erro: false });
+    try {
+      const empresa = await buscarNoNfecloud(dados.cnpj);
+      setDados((atual) => ({ ...atual, nfecloud_id: empresa.id }));
+      setNfecloud({ buscando: false, mensagem: `Achada: ${empresa.razao_social}`, erro: false });
+    } catch (erro) {
+      setNfecloud({ buscando: false, mensagem: mensagemDeErro(erro), erro: true });
+    }
+  }
 
   function alterar<C extends keyof DadosLoja>(campo: C, valor: DadosLoja[C]) {
     setDados((atual) => ({ ...atual, [campo]: valor }));
@@ -291,6 +309,31 @@ function JanelaLoja({ loja, aoFechar }: { loja?: Loja; aoFechar: () => void }) {
               </ul>
             )}
           </>
+        )}
+      </div>
+
+      <div className="campo">
+        <label htmlFor="loja-nfecloud_id">ID no nfecloud (XMLs das notas de entrada)</label>
+        <div className="vinculo-sap">
+          <input
+            id="loja-nfecloud_id"
+            inputMode="numeric"
+            placeholder="ex.: 5621"
+            value={dados.nfecloud_id}
+            onChange={(e) => alterar("nfecloud_id", e.target.value.replace(/\D/g, ""))}
+          />
+          <button
+            type="button"
+            className="botao botao-secundario botao-pequeno"
+            disabled={nfecloud.buscando || dados.cnpj.replace(/\D/g, "").length !== 14}
+            title={dados.cnpj ? "Procura a empresa pelo CNPJ da loja" : "Preencha o CNPJ da loja"}
+            onClick={() => void buscarNfecloud()}
+          >
+            {nfecloud.buscando ? "Buscando…" : "Buscar no nfecloud"}
+          </button>
+        </div>
+        {nfecloud.mensagem && (
+          <span className={nfecloud.erro ? "erro-campo" : "ajuda"}>{nfecloud.mensagem}</span>
         )}
       </div>
 

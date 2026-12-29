@@ -21,6 +21,8 @@ export interface Loja {
   /** Código do parceiro (cliente) da loja no SAP: o destinatário da nota. */
   sap_codigo: string;
   sap_nome: string;
+  /** ID da empresa no nfecloud (os XMLs das notas de entrada). */
+  nfecloud_id: string;
   usuarios_n: number;
 }
 
@@ -90,4 +92,11 @@ export function mascaraCnpj(valor: string) {
 export function mascaraCep(valor: string) {
   const d = valor.replace(/\D/g, "").slice(0, 8);
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
+
+/** Acha a empresa no nfecloud pelo CNPJ da loja (só leitura). */
+export function buscarNoNfecloud(cnpj: string) {
+  return api.get<{ id: string; razao_social: string }>(
+    `/lojas/lojas/nfecloud/?${new URLSearchParams({ cnpj })}`,
+  );
 }

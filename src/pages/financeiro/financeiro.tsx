@@ -1,17 +1,23 @@
-import { Landmark } from "lucide-react";
+import { Outlet } from "react-router";
 
-import { EmConstrucao } from "@/components/em_construcao/em_construcao";
+import { Abas } from "@/components/abas/abas";
 
 import "./financeiro.css";
 
+const ABAS = [{ caminho: "nf", rotulo: "NF pendentes" }];
+
+/** Módulo Financeiro: por enquanto a fila de NF das cargas das lojas. */
 export function Financeiro() {
   return (
     <div className="pagina-financeiro">
-      <EmConstrucao
-        titulo="Financeiro"
-        descricao="Notas de entrada, compras e aprovações."
-        icone={Landmark}
-      />
+      <div className="cabecalho-pagina">
+        <div>
+          <h1>Financeiro</h1>
+          <p>As cargas das lojas conferidas no Estoque esperando a emissão da NF.</p>
+        </div>
+      </div>
+      <Abas abas={ABAS} rotulo="Financeiro" />
+      <Outlet />
     </div>
   );
 }

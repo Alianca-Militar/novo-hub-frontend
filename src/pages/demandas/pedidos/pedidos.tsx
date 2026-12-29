@@ -112,7 +112,9 @@ export function FiltroLoja({
 function PedidoCodigo({ i }: { i: LinhaDemanda }) {
   return (
     <>
-      <strong>{i.pedido.codigo}</strong>
+      <Link to={`/demandas/pedidos/${i.pedido.id}`} onClick={(e) => e.stopPropagation()}>
+        <strong>{i.pedido.codigo}</strong>
+      </Link>
       {i.pedido.urgente && <span className="etiqueta perigo">urgente</span>}
       {i.pedido.tipo === "personalizado" && <span className="etiqueta destaque">personalizado</span>}
       <small>{i.pedido.loja.sigla ?? i.pedido.loja.nome}</small>

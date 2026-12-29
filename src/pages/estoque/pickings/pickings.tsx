@@ -6,15 +6,16 @@ import { Link, useNavigate } from "react-router";
 import { usePermissao } from "@/auth/use_permissao";
 import { JanelaFormulario } from "@/components/janela_formulario/janela_formulario";
 
-import { dataHora, useCriarPicking, usePickings } from "../estoque_api";
+import { CLASSE_NF, dataHora, useCriarPicking, usePickings } from "../estoque_api";
 
 const CLASSE = { aberto: "destaque", concluido: "sucesso", cancelado: "neutra" } as const;
 
-/** Estoque → Pickings: separação avulsa (com as Lojas, o picking passa a nascer dos pedidos). */
+/** Estoque → Pickings: separação avulsa e as cargas das lojas (geradas em Separar pedidos). */
 export function Pickings() {
   const [status, setStatus] = useState("aberto");
+  const [tipo, setTipo] = useState("");
   const [criando, setCriando] = useState(false);
-  const { data, error, isPending } = usePickings(status);
+  const { data, error, isPending } = usePickings(status, tipo);
   const pode = usePermissao("estoque");
 
   return (
@@ -25,6 +26,11 @@ export function Pickings() {
           <option value="concluido">Concluídos</option>
           <option value="cancelado">Cancelados</option>
           <option value="">Todos</option>
+        </select>
+        <select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+          <option value="">Avulsos e cargas</option>
+          <option value="lojas">Cargas das lojas</option>
+          <option value="avulsos">Avulsos</option>
         </select>
         <p className="ajuda">Enquanto aberto, as peças ficam reservadas. No coletor: Expedição › Picking.</p>
         {pode("criar") && (
@@ -73,9 +79,15 @@ export function Pickings() {
                   <Link to={`/estoque/pickings/${p.id}`}>{p.codigo}</Link>
                   {p.observacao && <small>{p.observacao}</small>}
                 </td>
-                <td>{p.destino || "—"}</td>
+                <td>
+                  {p.destino || "—"}
+                  {p.loja && <small>carga da loja</small>}
+                </td>
                 <td>
                   <span className={`etiqueta ${CLASSE[p.status]}`}>{p.status_rotulo}</span>
+                  {p.nf_status && (
+                    <span className={`etiqueta ${CLASSE_NF[p.nf_status]}`}>{p.nf_status_rotulo}</span>
+                  )}
                   {p.manual && <small>sem bipar</small>}
                 </td>
                 <td className="numero">

@@ -1,0 +1,223 @@
+/* Loja › Solicitação de Compra (e a aprovação no Financeiro). */
+.pagina-compras {
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  h3 {
+    margin: 0 0 var(--espaco-3);
+    font-size: 15px;
+  }
+
+  select {
+    width: auto;
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    font: inherit;
+  }
+
+  .clicavel {
+    cursor: pointer;
+  }
+
+  .tabela small {
+    display: block;
+    color: var(--cor-texto-suave);
+  }
+
+  .grade-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--espaco-3);
+    margin-top: var(--espaco-3);
+  }
+
+  .escolhido {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-marca-200);
+    border-radius: var(--raio);
+    background: var(--cor-marca-50);
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .autocompletar {
+    position: relative;
+
+    input {
+      width: 100%;
+    }
+
+    .sugestoes {
+      position: absolute;
+      z-index: 5;
+      left: 0;
+      right: 0;
+      max-height: 280px;
+      margin: 2px 0 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      box-shadow: var(--sombra-cartao);
+
+      button {
+        display: block;
+        width: 100%;
+        padding: var(--espaco-2) var(--espaco-3);
+        border: none;
+        background: none;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+          background: var(--cor-marca-50);
+        }
+
+        small {
+          display: block;
+          color: var(--cor-texto-suave);
+        }
+      }
+
+      .nada {
+        padding: var(--espaco-2) var(--espaco-3);
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+
+  .itens-sc {
+    .coluna-item {
+      min-width: 320px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 70px;
+    }
+
+    .numero input {
+      max-width: 110px;
+      text-align: right;
+    }
+  }
+
+  .rodape-itens {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--espaco-3) 0;
+  }
+
+  .cabecalho-sc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+
+    .acoes {
+      display: flex;
+      gap: var(--espaco-2);
+    }
+  }
+
+  .dados-sc {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-4);
+
+    .largo {
+      grid-column: span 2;
+    }
+
+    dt {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  .historico-sc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: var(--espaco-1) 0;
+      border-bottom: 1px solid var(--cor-borda);
+
+      small {
+        margin-right: var(--espaco-2);
+        color: var(--cor-texto-suave);
+      }
+    }
+  }
+}
+
+/* Sugestões do autocompletar: por cima de tudo (fora da tabela com rolagem). */
+.sugestoes-flutuantes {
+  position: fixed;
+  z-index: 1000;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+
+  button {
+    display: block;
+    width: 100%;
+    padding: var(--espaco-2) var(--espaco-3);
+    border: none;
+    border-bottom: 1px solid var(--cor-borda);
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      background: var(--cor-marca-50);
+    }
+
+    small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+  }
+
+  .nada {
+    padding: var(--espaco-2) var(--espaco-3);
+    color: var(--cor-texto-suave);
+  }
+}
+
+.pagina-compras .campo-fator {
+  width: 90px;
+  text-align: right;
+}

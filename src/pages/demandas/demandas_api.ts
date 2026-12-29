@@ -100,9 +100,16 @@ export interface DetalheBordado extends PedidoBordado {
   impresso_por: string | null;
   itens: {
     id: number;
+    tipo: "bordado" | "personalizado";
+    /** Personalizado: o produto; bordado: null (o produto é a camisa base de cada camisa). */
+    produto: ProdutoDemanda | null;
+    observacao: string;
     quantidade: number;
     reservada: number;
     pendente_producao: number;
+    feito: boolean;
+    feito_em: string | null;
+    feito_por: string | null;
     camisas: Camisa[];
   }[];
   aviso?: string | null;
@@ -140,11 +147,14 @@ function useAtualizaBordado() {
   };
 }
 
-export function useMarcarCamisa() {
+/** Marca uma linha do bordado como feita: camisa bordada ou item personalizado (é o mesmo trabalho). */
+export function useMarcarFeito() {
   const atualiza = useAtualizaBordado();
   return useMutation({
-    mutationFn: ({ camisa, bordada }: { camisa: number; bordada: boolean }) =>
-      api.post<DetalheBordado>(`/lojas/bordados/camisas/${camisa}/`, { bordada }),
+    mutationFn: ({ linha, feito }: { linha: LinhaBordado; feito: boolean }) =>
+      linha.personalizado
+        ? api.post<DetalheBordado>(`/lojas/bordados/personalizados/${linha.id}/`, { feito })
+        : api.post<DetalheBordado>(`/lojas/bordados/camisas/${linha.id}/`, { bordada: feito }),
     onSuccess: atualiza,
   });
 }
@@ -160,6 +170,7 @@ export function useMarcarImpresso() {
 export interface GrupoConsolidado {
   produto_base: ProdutoDemanda;
   texto: string;
+  personalizado: boolean;
   quantidade: number;
   pedidos: { id: number; codigo: string; loja: string; quantidade: number; urgente: boolean }[];
 }
@@ -183,9 +194,102 @@ export function nomeProduto(p: ProdutoDemanda) {
   return [p.descricao, p.cor, p.tamanho].filter(Boolean).join(" · ");
 }
 
-/** Agrupa as camisas pela camisa base (SKU), como a lista da sala de bordado. */
-export function porBase(camisas: Camisa[]) {
-  const grupos = new Map<number, Camisa[]>();
-  for (const c of camisas) grupos.set(c.produto_base.id, [...(grupos.get(c.produto_base.id) ?? []), c]);
+/** Uma peça a bordar/personalizar: camisa bordada ou item personalizado, no mesmo formato. */
+export interface LinhaBordado {
+  chave: string;
+  id: number;
+  personalizado: boolean;
+  produto: ProdutoDemanda;
+  texto: string;
+  quantidade: number;
+  observacao: string;
+  feito: boolean;
+  feito_em: string | null;
+  feito_por: string | null;
+}
+
+export function linhasBordado(pedido: DetalheBordado): LinhaBordado[] {
+  return pedido.itens.flatMap((i): LinhaBordado[] =>
+    i.tipo === "personalizado" && i.produto
+      ? [
+          {
+            chave: `p${i.id}`,
+            id: i.id,
+            personalizado: true,
+            produto: i.produto,
+            texto: i.observacao,
+            quantidade: i.quantidade,
+            observacao: "",
+            feito: i.feito,
+            feito_em: i.feito_em,
+            feito_por: i.feito_por,
+          },
+        ]
+      : i.camisas.map((c) => ({
+          chave: `c${c.id}`,
+          id: c.id,
+          personalizado: false,
+          produto: c.produto_base,
+          texto: c.texto,
+          quantidade: c.quantidade,
+          observacao: c.observacao,
+          feito: c.bordada,
+          feito_em: c.bordada_em,
+          feito_por: c.bordada_por,
+        })),
+  );
+}
+
+/** Agrupa pelo produto (camisa base), como a lista da sala de bordado. */
+export function porBase<T extends { produto: ProdutoDemanda }>(linhas: T[]) {
+  const grupos = new Map<number, T[]>();
+  for (const l of linhas) grupos.set(l.produto.id, [...(grupos.get(l.produto.id) ?? []), l]);
   return [...grupos.values()];
+}
+
+/** Espelha PedidoDemandaView: o pedido visto pelo PCP. */
+export interface ItemPedidoPcp {
+  id: number;
+  tipo: "padrao" | "personalizado" | "bordado";
+  tipo_rotulo: string;
+  produto: ProdutoDemanda | null;
+  quantidade: number;
+  reservada: number;
+  pendente_producao: number;
+  em_picking: number;
+  liberada_nf: number;
+  atendida: number;
+  falta: number;
+  em_producao: number;
+  observacao: string;
+  camisas: {
+    id: number;
+    produto_base: ProdutoDemanda;
+    texto: string;
+    quantidade: number;
+    bordada: boolean;
+  }[];
+}
+
+export interface PedidoPcp extends PedidoDemanda {
+  itens: ItemPedidoPcp[];
+  historico: { acao: string; descricao: string; usuario: string | null; criado_em: string }[];
+  totais: { quantidade: number; atendida: number; falta: number };
+}
+
+export function usePedidoPcp(id: number) {
+  return useQuery({
+    queryKey: ["demandas", "pedido", id],
+    queryFn: ({ signal }) => api.get<PedidoPcp>(`/lojas/demandas/pedidos/${id}/`, { sinal: signal }),
+  });
+}
+
+/** Nome do item do pedido: o produto ou, no bordado, as camisas base. */
+export function nomeItem(i: ItemPedidoPcp) {
+  if (i.produto) return { codigo: i.produto.codigo, nome: nomeProduto(i.produto) };
+  const bases = [...new Map(i.camisas.map((c) => [c.produto_base.id, c.produto_base])).values()];
+  return {
+    codigo: bases.map((b) => b.codigo).join(", "),
+    nome: `Camisas bordadas: ${bases.map(nomeProduto).join(" / ")}`,
+  };
 }

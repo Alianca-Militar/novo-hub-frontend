@@ -21,6 +21,8 @@ const ABAS = [
   { caminho: "clientes", rotulo: "Clientes" },
   { caminho: "tipos-fornecedor", rotulo: "Tipos de fornecedor" },
   { caminho: "fornecedores", rotulo: "Fornecedores" },
+  { caminho: "produtos-loja", rotulo: "Produtos loja" },
+  { caminho: "de-para-fornecedor", rotulo: "De-para fornecedor" },
 ];
 
 /** Módulo Cadastros: cadastros que o processo de produção usa. */

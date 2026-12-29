@@ -9,6 +9,7 @@ import { dataHora } from "@/pages/pcp/ordens_producao/ordens_producao_api";
 import {
   dataCurta,
   nomeProduto,
+  linhasBordado,
   porBase,
   useBordado,
   useConsolidado,
@@ -102,13 +103,13 @@ function FolhaPedido({ pedido }: { pedido: DetalheBordado }) {
           </div>
         )}
       </dl>
-      {porBase(pedido.itens.flatMap((i) => i.camisas)).map((grupo) => (
-        <table key={grupo[0].produto_base.id}>
+      {porBase(linhasBordado(pedido)).map((grupo) => (
+        <table key={grupo[0].produto.id}>
           <thead>
             <tr>
               <th colSpan={4}>
-                {grupo[0].produto_base.codigo} · {nomeProduto(grupo[0].produto_base)} —{" "}
-                {grupo.reduce((s, c) => s + c.quantidade, 0)} camisas
+                {grupo[0].produto.codigo} · {nomeProduto(grupo[0].produto)} —{" "}
+                {grupo.reduce((s, c) => s + c.quantidade, 0)} peças
               </th>
             </tr>
             <tr>
@@ -120,9 +121,12 @@ function FolhaPedido({ pedido }: { pedido: DetalheBordado }) {
           </thead>
           <tbody>
             {grupo.map((c) => (
-              <tr key={c.id}>
-                <td className="marca">{c.bordada ? "✓" : ""}</td>
-                <td className="texto-bordado">{c.texto}</td>
+              <tr key={c.chave}>
+                <td className="marca">{c.feito ? "✓" : ""}</td>
+                <td className="texto-bordado">
+                  {c.texto}
+                  {c.personalizado && " (personalizado)"}
+                </td>
                 <td className="numero">{c.quantidade}</td>
                 <td className="obs">{c.observacao}</td>
               </tr>
@@ -130,11 +134,23 @@ function FolhaPedido({ pedido }: { pedido: DetalheBordado }) {
           </tbody>
         </table>
       ))}
+      <p className="resumo-folha">
+        <span>
+          Total: <strong>{pedido.camisas}</strong> peças
+        </span>
+        <span>
+          Feitas: <strong>{pedido.bordadas}</strong>
+        </span>
+        <span>
+          Faltando: <strong>{pedido.faltando}</strong>
+        </span>
+      </p>
+      <p className="assinatura">Bordadeira: ______________________________</p>
     </article>
   );
 }
 
-/** Todas as camisas por bordar, juntas por camisa base + texto: a folha da sala de bordado. */
+/** Tudo por bordar (camisas bordadas e personalizados), junto por produto + texto: a folha da sala de bordado. */
 export function ImprimirConsolidado() {
   const { data, error } = useConsolidado();
   if (error) return <div className="alerta-erro">{mensagemDeErro(error, "Não foi possível carregar.")}</div>;
@@ -148,19 +164,30 @@ export function ImprimirConsolidado() {
           <div>
             <h1>Bordados — consolidado</h1>
             <p className="referencia">
-              {data.totais.camisas} camisas · {data.totais.linhas} textos · {data.totais.pedidos} pedidos ·
+              {data.totais.camisas} peças · {data.totais.linhas} textos · {data.totais.pedidos} pedidos ·
               impresso em {dataHora(new Date().toISOString())}
             </p>
           </div>
         </header>
-        {data.grupos.length === 0 && <p>Nenhuma camisa por bordar.</p>}
+        <p className="resumo-folha">
+          <span>
+            Total de peças: <strong>{data.totais.camisas}</strong>
+          </span>
+          <span>
+            Variações de bordado: <strong>{data.totais.linhas}</strong>
+          </span>
+          <span>
+            Pedidos envolvidos: <strong>{data.totais.pedidos}</strong>
+          </span>
+        </p>
+        {data.grupos.length === 0 && <p>Nada por bordar.</p>}
         {[...bases.values()].map((grupos) => (
           <table key={grupos[0].produto_base.id}>
             <thead>
               <tr>
                 <th colSpan={4}>
                   {grupos[0].produto_base.codigo} · {nomeProduto(grupos[0].produto_base)} —{" "}
-                  {grupos.reduce((s, g) => s + g.quantidade, 0)} camisas
+                  {grupos.reduce((s, g) => s + g.quantidade, 0)} peças
                 </th>
               </tr>
               <tr>
@@ -172,13 +199,16 @@ export function ImprimirConsolidado() {
             </thead>
             <tbody>
               {grupos.map((g) => (
-                <tr key={g.texto}>
+                <tr key={`${g.personalizado}-${g.texto}`}>
                   <td className="marca" />
-                  <td className="texto-bordado">{g.texto}</td>
+                  <td className="texto-bordado">
+                    {g.texto}
+                    {g.personalizado && " (personalizado)"}
+                  </td>
                   <td className="numero">{g.quantidade}</td>
                   <td className="obs">
                     {g.pedidos
-                      .map((p) => `${p.codigo} ${p.loja} (${p.quantidade})${p.urgente ? " URG" : ""}`)
+                      .map((p) => `${p.codigo}${p.urgente ? "!" : ""} ${p.loja} (${p.quantidade})`)
                       .join(", ")}
                   </td>
                 </tr>
@@ -186,6 +216,9 @@ export function ImprimirConsolidado() {
             </tbody>
           </table>
         ))}
+        <p className="legenda">
+          Legenda: ! = pedido urgente · entre parênteses = quantidade daquele bordado no pedido.
+        </p>
       </article>
     </Folha>
   );

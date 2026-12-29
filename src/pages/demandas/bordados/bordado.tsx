@@ -6,21 +6,21 @@ import { Link, useParams } from "react-router";
 import { usePermissao } from "@/auth/use_permissao";
 import { dataHora } from "@/pages/pcp/ordens_producao/ordens_producao_api";
 
-import { dataCurta, nomeProduto, porBase, useBordado, useMarcarCamisa } from "../demandas_api";
+import { dataCurta, linhasBordado, nomeProduto, porBase, useBordado, useMarcarFeito } from "../demandas_api";
 
 import "../demandas.css";
 
-/** Produção › Demandas › Bordados › pedido: as camisas, marcar como bordada e imprimir a lista. */
+/** Produção › Demandas › Bordados › pedido: camisas bordadas e personalizados, marcar como feito e imprimir. */
 export function BordadoPedido() {
   const id = Number(useParams().id);
   const { data, error } = useBordado(id);
-  const marcar = useMarcarCamisa();
+  const marcar = useMarcarFeito();
   const pode = usePermissao("demandas");
   const [aviso, setAviso] = useState<string | null>(null);
 
   if (error) return <div className="alerta-erro">{mensagemDeErro(error, "Não foi possível carregar.")}</div>;
   if (!data) return <p className="ajuda">Carregando…</p>;
-  const camisas = data.itens.flatMap((i) => i.camisas);
+  const linhas = linhasBordado(data);
   const reservada = data.itens.reduce((s, i) => s + i.reservada, 0);
 
   return (
@@ -30,7 +30,7 @@ export function BordadoPedido() {
           <ArrowLeft size={16} /> Voltar
         </Link>
         <h2>
-          Camisas bordadas — {data.codigo}
+          Bordados — {data.codigo}
           {data.urgente && <span className="etiqueta perigo">urgente</span>}
         </h2>
         <Link to={`/demandas/bordados/${id}/imprimir`} className="botao botao-primario empurra">
@@ -65,13 +65,14 @@ export function BordadoPedido() {
           <dd>{dataCurta(data.data_limite)}</dd>
         </div>
         <div>
-          <dt>Bordadas</dt>
+          <dt>Feitas</dt>
           <dd>
             {data.bordadas} de {data.camisas}
+            {data.camisas > 0 && ` (${Math.round((100 * data.bordadas) / data.camisas)}%)`}
           </dd>
         </div>
         <div>
-          <dt>Camisa base reservada</dt>
+          <dt>Peças reservadas</dt>
           <dd className={reservada < data.camisas ? "falta" : ""}>
             {reservada} de {data.camisas}
           </dd>
@@ -84,45 +85,48 @@ export function BordadoPedido() {
         )}
       </dl>
 
-      {porBase(camisas).map((grupo) => {
-        const base = grupo[0].produto_base;
+      {porBase(linhas).map((grupo) => {
+        const base = grupo[0].produto;
         return (
           <section key={base.id} className="cartao tabela-rolagem">
             <h3 className="titulo-base">
               {base.codigo} · {nomeProduto(base)}
-              <small>{grupo.reduce((s, c) => s + c.quantidade, 0)} camisas</small>
+              <small>{grupo.reduce((s, c) => s + c.quantidade, 0)} peças</small>
             </h3>
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Bordada</th>
-                  <th>Texto do bordado</th>
+                  <th>Feito</th>
+                  <th>Bordado / personalização</th>
                   <th className="numero">Qtd.</th>
                   <th>Observação</th>
-                  <th>Quem bordou</th>
+                  <th>Quem fez</th>
                 </tr>
               </thead>
               <tbody>
                 {grupo.map((c) => (
-                  <tr key={c.id} className={c.bordada ? "feita" : ""}>
+                  <tr key={c.chave} className={c.feito ? "feita" : ""}>
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={`Bordada: ${c.texto}`}
-                        checked={c.bordada}
+                        aria-label={`Feito: ${c.texto}`}
+                        checked={c.feito}
                         disabled={!pode("editar") || marcar.isPending}
                         onChange={(e) =>
                           marcar.mutate(
-                            { camisa: c.id, bordada: e.target.checked },
+                            { linha: c, feito: e.target.checked },
                             { onSuccess: (r) => setAviso(r.aviso ?? null) },
                           )
                         }
                       />
                     </td>
-                    <td className="texto-bordado">{c.texto}</td>
+                    <td className="texto-bordado">
+                      {c.texto}
+                      {c.personalizado && <span className="etiqueta destaque">personalizado</span>}
+                    </td>
                     <td className="numero">{c.quantidade}</td>
                     <td>{c.observacao}</td>
-                    <td>{c.bordada ? `${c.bordada_por ?? ""} · ${dataHora(c.bordada_em)}` : ""}</td>
+                    <td>{c.feito ? `${c.feito_por ?? ""} · ${dataHora(c.feito_em)}` : ""}</td>
                   </tr>
                 ))}
               </tbody>

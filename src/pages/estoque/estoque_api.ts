@@ -107,10 +107,60 @@ export interface Picking {
   manual: boolean;
   pecas: number;
   bipadas: number;
+  /** Carga dos pedidos de uma loja (null = picking avulso). */
+  loja: LojaPicking | null;
+  transportadora: string;
+  peso: number | string | null;
+  volumes: number | null;
+  nf_status: "" | "pendente" | "devolvida" | "liberada";
+  nf_status_rotulo: string;
+  nf_numero: string;
+  nf_motivo: string;
+  nf_em: string | null;
+  nf_por: string | null;
+}
+
+export interface LojaPicking {
+  id: number;
+  sigla: string | null;
+  nome: string;
+  cnpj: string;
+  sap_codigo: string;
+}
+
+export type TipoItemPedido = "padrao" | "personalizado" | "bordado";
+
+export interface LinhaPicking {
+  id: number;
+  produto: ProdutoResumo;
+  quantidade: number;
+  bipada: number;
+  pedido: { id: number; codigo: string } | null;
+  tipo: TipoItemPedido | "";
 }
 
 export interface DetalhePicking extends Picking {
   itens: { produto: ProdutoResumo; quantidade: number; bipada: number; saldo: number }[];
+  pedidos?: string[];
+  linhas?: LinhaPicking[];
+}
+
+export interface PedidoParaSeparar {
+  id: number;
+  codigo: string;
+  loja: LojaPicking;
+  urgente: boolean;
+  status_rotulo: string;
+  enviado_em: string | null;
+  data_limite: string | null;
+  pecas: number;
+  linhas: { item: number; tipo: TipoItemPedido; produto: ProdutoResumo; quantidade: number }[];
+}
+
+export interface DadosExpedicao {
+  transportadora: string;
+  peso: string;
+  volumes: number | null;
 }
 
 export interface Filtros {
@@ -275,8 +325,8 @@ export function useAcaoInventario(id: number) {
 
 // ---------- Pickings ----------
 
-export function usePickings(status: string) {
-  const query = consulta({ status });
+export function usePickings(status: string, tipo = "") {
+  const query = consulta({ status, tipo });
   return useQuery({
     queryKey: [...CHAVE, "pickings", query],
     queryFn: ({ signal }) => api.get<Picking[]>(`/estoque/pickings/${query}`, { sinal: signal }),
@@ -307,12 +357,96 @@ export function useAcaoPicking(id: number) {
       acao,
       dados,
     }: {
-      acao: "item" | "zerar_bipagem" | "concluir" | "cancelar";
+      acao: "item" | "zerar_bipagem" | "concluir" | "cancelar" | "tirar_linha" | "reenviar";
       dados?: object;
     }) => api.post<DetalhePicking>(`/estoque/pickings/${id}/${acao}/`, dados ?? {}),
     onSuccess: (picking) => {
       queryClient.setQueryData([...CHAVE, "picking", id], picking);
       void queryClient.invalidateQueries({ queryKey: CHAVE });
     },
+  });
+}
+
+// ---------- Separação dos pedidos das lojas ----------
+
+export function useFilaSeparacao(loja: string) {
+  const query = consulta({ loja });
+  return useQuery({
+    queryKey: [...CHAVE, "fila", query],
+    queryFn: ({ signal }) =>
+      api.get<{ lojas: LojaPicking[]; pedidos: PedidoParaSeparar[] }>(`/estoque/pickings/fila/${query}`, {
+        sinal: signal,
+      }),
+  });
+}
+
+export function useGerarPicking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (pedidos: number[]) => api.post<DetalhePicking>("/estoque/pickings/gerar/", { pedidos }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: CHAVE });
+      void queryClient.invalidateQueries({ queryKey: ["lojas"] });
+    },
+  });
+}
+
+export const TIPO_ITEM: Record<TipoItemPedido | "", string> = {
+  "": "",
+  padrao: "",
+  personalizado: "personalizado",
+  bordado: "bordado",
+};
+
+export const CLASSE_NF = { pendente: "destaque", devolvida: "perigo", liberada: "sucesso" } as const;
+
+// ---------- Sugestões de mínimo (HA-134) ----------
+
+export interface SugestaoMinimo {
+  id: number;
+  produto: ProdutoResumo;
+  status: "pendente" | "aceita" | "recusada" | "substituida";
+  status_rotulo: string;
+  sem_saida: boolean;
+  minimo_atual: number;
+  critico_atual: number;
+  minimo_sugerido: number | null;
+  critico_sugerido: number | null;
+  saida_periodo: number;
+  periodo_dias: number;
+  media_dia: number | string;
+  criada_em: string;
+  decidida_em: string | null;
+  decidida_por: string | null;
+  minimo_aplicado: number | null;
+  critico_aplicado: number | null;
+}
+
+export interface ListaSugestoes {
+  sugestoes: SugestaoMinimo[];
+  ultimo_calculo: string | null;
+  configuracao: {
+    periodo_dias: number;
+    dias_reposicao: number;
+    margem: number;
+    diferenca_percentual: number;
+    diferenca_pecas: number;
+  };
+}
+
+export function useSugestoesMinimo(situacao: "pendente" | "decididas") {
+  return useQuery({
+    queryKey: [...CHAVE, "sugestoes-minimo", situacao],
+    queryFn: ({ signal }) =>
+      api.get<ListaSugestoes>(`/estoque/sugestoes-minimo/?situacao=${situacao}`, { sinal: signal }),
+  });
+}
+
+export function useAcaoSugestao() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ caminho, dados }: { caminho: string; dados?: object }) =>
+      api.post<unknown>(`/estoque/sugestoes-minimo/${caminho}`, dados ?? {}),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
   });
 }

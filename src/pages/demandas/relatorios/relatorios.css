@@ -91,3 +91,40 @@
     }
   }
 }
+
+.relatorios-demandas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.pagina-necessidade .numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--espaco-3);
+
+  .cartao {
+    display: flex;
+    flex-direction: column;
+    padding: var(--espaco-4);
+    border-left: 4px solid var(--cor-marca-200);
+
+    strong {
+      font-size: 26px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      color: var(--cor-texto-suave);
+      font-size: 13px;
+    }
+
+    &.destaque {
+      border-left-color: var(--cor-marca-500);
+    }
+
+    &.alerta {
+      border-left-color: var(--cor-erro);
+    }
+  }
+}
